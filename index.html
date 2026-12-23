@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>CPALE Made Easy — Get that CPA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Great+Vibes&family=Nunito:wght@600;700;800&display=swap');
+
+  :root {
+    --bg-top: #f7bfd4;
+    --bg-mid: #fde7f0;
+    --bg-bot: #fff8fa;
+    --ink: #1e293b;
+    --accent: #db2777;
+    --accent-dark: #9d174d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --surface: rgba(255, 248, 250, 0.92);
+    --card-bg: #ffffff;
+    --soft-bg: #fff1f2;
+    --border-soft: #fbcfe8;
+    --border-strong: #9d174d;
+  }
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bot) 100%);
+    color: var(--ink);
+    overflow-x: hidden;
+    transition: background 0.35s ease;
+  }
+  .topbar { background: var(--surface) !important; border-bottom-color: var(--border-soft) !important; }
+  .q-card, .reviewer, .feedback, .item-card, .opt-btn:not(.correct):not(.wrong) { background: var(--card-bg) !important; border-color: var(--border-strong) !important; }
+  .rev-head, select.ctrl { background: var(--soft-bg) !important; border-color: var(--border-soft) !important; }
+  .meta-row, .farm-card { background: var(--surface) !important; border-color: var(--border-soft) !important; }
+  .brand, .menu-btn, .farm-jump, .sub-btn, .meta-row, select.ctrl, .rev-head,
+  .q-top, .q-topic, .drawer h3, .drawer-btn, .modal h3, .item-title,
+  .farm-stats, #farmMsg { color: var(--accent-dark) !important; }
+  .sub-btn.active { background: var(--accent) !important; color: #ffffff !important; border-color: var(--accent-dark) !important; }
+  .btn-primary { background: linear-gradient(180deg, var(--accent), var(--accent-dark)) !important; box-shadow: 0 4px 0 var(--accent-dark) !important; }
+  .btn-sec, .sub-btn, .farm-jump, .menu-btn, .drawer-btn, .shop-cat-btn, .cart-toggle-btn, input.inp { border-color: var(--border-soft) !important; }
+  input.inp:focus { border-color: var(--accent) !important; }
+  .q-card { box-shadow: 0 6px 0 var(--border-strong) !important; }
+
+  /* Top Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255, 248, 250, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid rgba(157, 23, 77, 0.14);
+    padding: 8px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .menu-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 2px solid #fbcfe8; background: #fff; color: #831843;
+    font-size: 1.2rem; cursor: pointer; display: grid; place-items: center;
+  }
+  .brand-wrap { line-height: 1.05; }
+  .top-left { min-width: 0; flex: 1 1 auto; }
+  .brand-wrap { min-width: 0; line-height: 1.08; }
+  .brand { font-family: 'Fredoka', sans-serif; font-size: 0.96rem; color: #831843; line-height: 1.05; }
+  .sub { font-size: 0.72rem; font-weight: 700; color: #64748b; }
+  .top-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .coin-pill {
+    white-space: nowrap;
+    font-family: 'Fredoka', sans-serif; font-size: 0.8rem;
+    padding: 5px 9px; border-radius: 999px;
+    background: #fef9c3; border: 2px solid #eab308; color: #713f12;
+  }
+  .farm-jump {
+    white-space: nowrap;
+    font-family: 'Fredoka', sans-serif; font-size: 0.74rem;
+    padding: 5px 8px; border-radius: 999px;
+    border: 2px solid #f472b6; background: #fff; color: #831843; cursor: pointer;
+  }
+  .farm-jump.active-nav { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
+
+  /* Swipe Viewport */
+  .viewport {
+    width: 100%; overflow: hidden;
+  }
+  .pages {
+    display: flex; width: 400%;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pages.on-quiz { transform: translateX(-25%); }
+  .pages.on-farm { transform: translateX(-50%); }
+  .pages.on-mock { transform: translateX(-75%); }
+  .page {
+    width: 100%; max-width: 720px; margin: 0 auto;
+    padding: 12px 12px 64px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .page-wrap { width: 25%; display: flex; justify-content: center; }
+
+  /* Subjects & Meta */
+  .subjects { display: flex; flex-wrap: nowrap; gap: 4px; justify-content: space-between; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .sub-btn {
+    flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center;
+    border: 2px solid #f9a8d4; background: #fff; color: #831843;
+    font-family: 'Fredoka', sans-serif; font-size: 0.72rem;
+    padding: 6px 4px; border-radius: 10px; cursor: pointer;
+  }
+  .sub-btn.active { background: #db2777; color: #fff; border-color: #9d174d; }
+
+  .meta-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(255,255,255,0.86); border: 2px solid #fbcfe8; border-radius: 16px; padding: 8px 12px;
+    font-size: 0.84rem; font-weight: 800; color: #831843;
+  }
+  select.ctrl {
+    max-width: 100%; min-width: 0;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem;
+    padding: 5px 9px; border-radius: 10px; border: 2px solid #f472b6; background: #fff1f2; color: #831843;
+  }
+
+  /* Pre-Quiz Topic Reviewer */
+  .reviewer {
+    background: #fff; border: 2.5px solid #f472b6; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 4px 0 rgba(157, 23, 77, 0.12);
+  }
+  .rev-head {
+    width: 100%; border: none; background: #fff1f2; color: #831843;
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Fredoka', sans-serif; font-size: 0.92rem; cursor: pointer;
+  }
+  .rev-body { display: none; padding: 12px 14px; font-size: 0.88rem; line-height: 1.5; color: #334155; }
+  .reviewer.open .rev-body { display: block; }
+  .rev-grid { display: grid; gap: 6px; margin-top: 6px; }
+
+  /* Question Card */
+  .q-card {
+    background: #fff; border: 3px solid #9d174d; border-radius: 22px;
+    padding: 16px; box-shadow: 0 6px 0 #9d174d;
+  }
+  .q-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.8rem; font-weight: 800; color: #9d174d; }
+  .q-topic { font-family: 'Fredoka', sans-serif; font-size: 0.96rem; color: #db2777; margin-bottom: 4px; }
+  .q-text { font-size: 1.02rem; font-weight: 800; color: #0f172a; line-height: 1.48; }
+
+  /* 2x2 Tap Options */
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 520px) { .opts { grid-template-columns: 1fr; } }
+  .opt-btn {
+    border: 2.5px solid #9d174d; border-radius: 16px; background: #fff;
+    padding: 12px 14px; text-align: left; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.92rem; color: #1e293b;
+    box-shadow: 0 4px 0 #9d174d; transition: transform .08s;
+  }
+  .opt-btn:active { transform: translateY(2px); }
+  .opt-btn.correct { background: #dcfce7; border-color: #16a34a; box-shadow: 0 4px 0 #16a34a; color: #14532d; }
+  .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; box-shadow: 0 4px 0 #dc2626; color: #7f1d1d; }
+
+  .feedback {
+    display: none; background: #fff; border: 2.5px solid #f472b6; border-radius: 18px;
+    padding: 12px 14px; font-size: 0.9rem; line-height: 1.48;
+  }
+  .feedback.show { display: block; }
+  .btn-primary {
+    border: 2px solid #fff; border-radius: 999px; padding: 10px 20px;
+    font-family: 'Fredoka', sans-serif; font-size: 0.92rem; color: #fff;
+    background: linear-gradient(180deg, #ec4899, #be185d); box-shadow: 0 4px 0 #831843; cursor: pointer;
+  }
+  .btn-sec {
+    border: 2px solid #f472b6; border-radius: 999px; padding: 8px 14px;
+    font-family: 'Fredoka', sans-serif; font-size: 0.84rem; color: #831843; background: #fff; cursor: pointer;
+  }
+
+  /* Separate Farm View */
+  .farm-card {
+    background: rgba(255,255,255,0.92); border: 3px solid #fff; border-radius: 26px;
+    padding: 16px; box-shadow: 0 8px 0 rgba(157, 23, 77, 0.14);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .farm-caption {
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.75rem;
+    color: var(--accent-dark);
+    text-align: center;
+    line-height: 1.15;
+    margin-top: -2px;
+    padding: 0 8px;
+  }
+  .farm-nameplate {
+    margin-top: 6px;
+    padding: 9px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1.5px solid rgba(15, 23, 42, 0.14);
+    text-align: center;
+    width: 100%;
+    max-width: 460px;
+    backdrop-filter: blur(4px);
+  }
+  .farm-nameplate-value {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: #0f172a;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+  .farm-nameplate-suffix {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: #0f172a;
+    letter-spacing: 0.02em;
+  }
+  .farm-top-bar {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .cart-toggle-btn {
+    border: 2px solid var(--border-strong); background: #fff; color: var(--accent-dark);
+    font-family: 'Fredoka', sans-serif; font-size: 1rem; padding: 6px 12px;
+    border-radius: 12px; cursor: pointer; flex-shrink: 0;
+  }
+  .cart-toggle-btn.open { background: var(--accent); color: #fff; }
+  .shop-panel { width: 100%; display: none; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .shop-panel.open { display: flex; }
+  .shop-cats { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; padding-bottom: 2px; }
+  .shop-cat-btn {
+    flex: 1 1 calc(50% - 4px); min-width: 0; border: 2px solid var(--border-soft); background: #fff; color: #831843;
+    font-family: 'Fredoka', sans-serif; font-size: 0.76rem; padding: 7px 6px; border-radius: 12px;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  }
+  .shop-cat-btn.active { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
+  .shop-grid { display: none; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: 100%; }
+  .shop-grid.open { display: grid; }
+  .item-card {
+    background: #fff; border: 2px solid #fbcfe8; border-radius: 16px; padding: 10px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .item-title { font-family: 'Fredoka', sans-serif; color: #831843; font-size: 0.95rem; }
+  .item-sub { font-size: 0.78rem; color: #475569; font-weight: 700; }
+  .item-price { font-family: 'Fredoka', sans-serif; color: #b45309; font-size: 0.86rem; }
+
+  /* Drawer */
+  .drawer-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 80; display: none; }
+  .drawer-bg.open { display: block; }
+  .drawer {
+    width: 300px; max-width: 85vw; height: 100%; background: var(--surface);
+    border-right: 3px solid var(--border-strong); padding: 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+  }
+  .drawer h3 { font-family: 'Fredoka', sans-serif; color: #831843; margin-bottom: 4px; }
+  .drawer-btn {
+    width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px;
+    border: 2px solid #fbcfe8; background: #fff; color: #831843;
+    font-family: 'Fredoka', sans-serif; font-size: 0.9rem; cursor: pointer;
+  }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 90; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .modal-bg.open { display: flex; }
+  .modal { width: 100%; max-width: 640px; max-height: 86vh; overflow-y: auto; background: #fff8fa; border: 3px solid #9d174d; border-radius: 22px; padding: 18px; }
+  .modal h3 { font-family: 'Fredoka', sans-serif; color: #831843; margin-bottom: 8px; }
+  input.inp { width: 100%; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--border-soft); background: var(--card-bg); color: var(--ink); font-family: 'Nunito', sans-serif; font-weight: 700; margin-bottom: 8px; outline: none; }
+  input.inp:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+  .lb-row { display: flex; justify-content: space-between; background: #fff; border: 2px solid #fbcfe8; border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; font-weight: 800; font-size: 0.86rem; }
+
+  /* Mock Exam Page Styles */
+  .mock-opt {
+    width: 100%; border: 2.5px solid #9d174d; border-radius: 16px; background: #fff;
+    padding: 12px 14px; text-align: left; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.92rem; color: #1e293b;
+    box-shadow: 0 4px 0 #9d174d; transition: transform .08s;
+  }
+  .mock-opt.selected { background: #fce7f3; border-color: #db2777; box-shadow: 0 4px 0 #db2777; color: #831843; }
+  .mock-q-nav { display: flex; flex-wrap: wrap; gap: 5px; max-height: 112px; overflow-y: auto; padding: 6px; background: #fff1f2; border: 2px solid #fbcfe8; border-radius: 14px; }
+  .mock-q-dot {
+    width: 30px; height: 30px; border-radius: 8px; border: 1.5px solid #f472b6;
+    background: #fff; color: #831843; font-family: 'Fredoka', sans-serif; font-size: 0.74rem; cursor: pointer;
+  }
+  .mock-q-dot.done { background: #db2777; color: #fff; border-color: #9d174d; }
+  .mock-q-dot.current { outline: 3px solid #9d174d; }
+
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="top-left">
+      <button class="menu-btn" onclick="toggleDrawer(true)" aria-label="Menu">☰</button>
+      <div class="brand-wrap">
+        <div class="brand">CPALE Made Easy</div>
+        <div class="sub">Get that CPA</div>
+      </div>
+    </div>
+    <div class="top-stack">
+      <div class="coin-pill" id="coinPill">🪙 0.00</div>
+      <div class="top-right">
+        <button class="farm-jump" id="studyJumpBtn" onclick="setPage('study')">📖 Study</button>
+        <button class="farm-jump" id="quizJumpBtn" onclick="setPage('quiz')">📝 Quiz</button>
+        <button class="farm-jump" id="farmJumpBtn" onclick="setPage('farm')">🌱 Farm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer -->
+  <div class="drawer-bg" id="drawerBg" onclick="if(event.target===this) toggleDrawer(false)">
+    <div class="drawer">
+      <h3>Menu & Settings</h3>
+      <button class="drawer-btn" onclick="toggleDrawer(false); setPage(false)">📚 Quiz Arena</button>
+      <button class="drawer-btn" onclick="toggleDrawer(false); setPage('study')">📖 Study Page</button>
+      <button class="drawer-btn" onclick="toggleDrawer(false); setPage(true)">🌱 Plant Farm & Shop</button>
+      <button class="drawer-btn" onclick="toggleDrawer(false); openFriends()">👥 Friends & Leaderboard</button>
+      <button class="drawer-btn" onclick="toggleDrawer(false); setPage('mock')">📝 70-Item Mock Exam</button>
+      <button class="drawer-btn" onclick="toggleDrawer(false); openCheat()">📋 Cheat Sheet</button>
+      <div style="margin-top:6px;">
+        <div style="font-size:0.78rem;font-weight:800;color:var(--accent-dark);margin-bottom:4px;">Season Theme</div>
+        <select class="ctrl" style="width:100%;" id="seasonSelect" onchange="setSeason(this.value)">
+          <option value="spring">Spring Blush</option>
+          <option value="summer">Summer Sun</option>
+          <option value="autumn">Autumn Amber</option>
+          <option value="winter">Winter Frost</option>
+        </select>
+      </div>
+      <div style="margin-top:6px;">
+        <div style="font-size:0.78rem;font-weight:800;color:var(--accent-dark);margin-bottom:4px;">Your Name / Nickname (, CPA locked)</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input class="inp" id="drawerNameInp" style="margin-bottom:0;flex:1;" placeholder="Nickname or name" oninput="setDisplayName(this.value)" />
+          <span style="font-family:'Fredoka',sans-serif;font-size:0.86rem;color:var(--accent-dark);white-space:nowrap;">, CPA</span>
+        </div>
+      </div>
+      <button class="drawer-btn" id="sfxBtn" onclick="toggleSfx()">🔊 Click Sound: ON</button>
+      <button class="drawer-btn" style="color:#b91c1c;border-color:#fca5a5;" onclick="resetAll()">🗑️ Reset Progress</button>
+    </div>
+  </div>
+
+  <!-- Swipeable Two-Page Viewport -->
+  <div class="viewport" id="viewport">
+    <div class="pages" id="pages">
+      <!-- PAGE 3: SEPARATE STUDY PAGE -->
+      <div class="page-wrap">
+        <div class="page">
+          <div class="farm-card" style="align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div style="margin-bottom:2px;">
+                <div style="font-family:'Fredoka',sans-serif;color:var(--accent-dark);font-size:1.12rem;">📖 Study Notes Page</div>
+                <div style="font-size:0.8rem;font-weight:700;color:#475569;">Self-paced • No timer • Full English</div>
+              </div>
+              
+            </div>
+
+            <div class="subjects" id="studySubBar"></div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <select class="ctrl" id="studyTosSelect" onchange="setStudyTos(this.value)">
+                <option value="pinnacle">Pinnacle TOS</option>
+                <option value="boa">BOA Syllabus/TOS</option>
+              </select>
+              <select class="ctrl" id="studyTopicSelect" style="flex:1;min-width:180px;" onchange="setStudyTopic(this.value)"></select>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary" id="studyBtnShortcuts" onclick="setStudyView('shortcuts')">⚡ Shortcuts (Key Points)</button>
+              <button class="btn-sec" id="studyBtnFull" onclick="setStudyView('full')">📚 Full Context</button>
+            </div>
+
+            <div class="q-card" style="box-shadow:none;">
+              <div class="q-topic" id="studyTopicTitle">FAR: Conceptual Framework & FS Presentation</div>
+              <div id="studyNoteBody"></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <button class="btn-sec" onclick="stepStudyTopic(-1)">← Previous Topic</button>
+              <button class="btn-primary" onclick="stepStudyTopic(1)">Next Topic →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 1: QUIZ -->
+      <div class="page-wrap">
+        <div class="page">
+          <div class="subjects" id="subBar"></div>
+
+          <div class="meta-row">
+            <select class="ctrl" id="tosModeSelect" onchange="setTosMode(this.value)">
+              <option value="pinnacle">Pinnacle TOS</option>
+              <option value="boa">BOA Syllabus/TOS</option>
+            </select>
+            <select class="ctrl" id="topicSelect" onchange="selectTopic(Number(this.value))"></select>
+            <select class="ctrl" id="diffSelect" onchange="setDiff(this.value)">
+              <option value="easy">Easy (+0.25)</option>
+              <option value="medium" selected>Medium (+0.50)</option>
+              <option value="hard">Hard (+0.75)</option>
+              <option value="difficult">Difficult (+1.00)</option>
+            </select>
+            <span id="itemsLabel">Items: 10</span>
+          </div>
+
+          <!-- Pre-Quiz Reviewer -->
+          <div class="reviewer open" id="reviewer">
+            <button class="rev-head" onclick="toggleReviewer()">
+              <span>📖 Quick Review Before Quiz (Tap to toggle)</span>
+              <span id="revArrow">▲</span>
+            </button>
+            <div class="rev-body" id="revBody"></div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="q-card">
+            <div class="q-top">
+              <span id="qCounter">Q1 / 10</span>
+              <span id="timerLabel">⏱ 05:00</span>
+            </div>
+            <div class="q-topic" id="qTopic">FAR: Cash and Cash Equivalents</div>
+            <div class="q-text" id="qText">Loading question...</div>
+          </div>
+
+          <!-- Standard 2x2 Tap Options -->
+          <div class="opts" id="optsGrid"></div>
+
+          <!-- Feedback & Next -->
+          <div class="feedback" id="feedbackBox"></div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-primary" id="startBtn" onclick="startSet()">▶ Start Set</button>
+              <button class="btn-sec" onclick="newSet()">🔄 New Set</button>
+            </div>
+            <button class="btn-primary" id="nextBtn" style="display:none;" onclick="nextQ()">Next Question →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 2: SEPARATE PLANT FARM -->
+      <div class="page-wrap">
+        <div class="page">
+          <div class="farm-card">
+            <div class="farm-top-bar">
+              <select class="ctrl" id="flowerSelect" onchange="setFlower(this.value)">
+                <option value="tulip">🌷 Tulip</option>
+                <option value="rose">🌹 Rose</option>
+                <option value="lily">🪷 Lily</option>
+                <option value="sunflower">🌻 Sunflower</option>
+                <option value="sakura">🌸 Sakura</option>
+                <option value="daisy">🌼 Daisy</option>
+              </select>
+              <button class="cart-toggle-btn" id="cartToggleBtn" onclick="toggleCartPanel()">🛒</button>
+            </div>
+            <svg id="farmSvg" viewBox="0 0 240 230" width="210" height="200"></svg>
+            <div class="farm-caption">grow me while you grow your knowledge</div>
+            <div class="farm-nameplate" id="farmNameplate" onclick="toggleDrawer(true)" title="Tap Menu & Settings to customize your name" style="cursor:pointer;">
+              <div class="farm-nameplate-value"><span id="farmNameText">CPA Aspirant</span><span class="farm-nameplate-suffix">, CPA</span></div>
+            </div>
+            <div id="farmMsg" style="font-weight:800;font-size:0.86rem;color:var(--accent-dark);text-align:center;"></div>
+            <div class="shop-panel" id="shopPanel">
+              <div class="shop-cats" id="shopCats">
+                <button class="shop-cat-btn active" data-cat="soil" onclick="setShopCat('soil')">🪨 Soil</button>
+                <button class="shop-cat-btn" data-cat="fert" onclick="setShopCat('fert')">🧪 Fertilizer</button>
+                <button class="shop-cat-btn" data-cat="water" onclick="setShopCat('water')">💧 Water</button>
+                <button class="shop-cat-btn" data-cat="pot" onclick="setShopCat('pot')">🪴 Pot</button>
+              </div>
+              <div class="shop-grid" id="shopGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 4: INDEPENDENT 70-ITEM MOCK EXAM -->
+      <div class="page-wrap">
+        <div class="page">
+          <div class="farm-card" style="align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div style="font-family:'Fredoka',sans-serif;color:var(--accent-dark);font-size:1.12rem;">📝 CPALE Mock Exam (70 Items • RFBT 100)</div>
+                <div style="font-size:0.8rem;font-weight:700;color:#475569;">Independent Bank • Board-Level Difficulty • 3:00:00 Total Timer</div>
+              </div>
+              <button class="btn-sec" onclick="setPage('quiz')">← Back to Quiz</button>
+            </div>
+
+            <div id="mockSetupBox" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="font-size:0.85rem;font-weight:800;color:var(--accent-dark);">Select Subject (All TOS topics included — no topic filter):</div>
+              <div class="subjects" id="mockSubBar"></div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+                <span style="font-size:0.84rem;font-weight:800;color:#334155;">70 items (100 for RFBT) • Auto-closes when 3:00:00 expires • Unanswered items count as wrong.</span>
+                <button class="btn-primary" onclick="startMockExam()">▶ Start 3-Hr Mock Exam</button>
+              </div>
+              <div id="mockHistoryBox"></div>
+            </div>
+
+            <div id="mockActiveBox" style="display:none;flex-direction:column;gap:10px;">
+              <div class="meta-row">
+                <span id="mockSubBadge">FAR MOCK</span>
+                <span id="mockProgress">Item 1 / 70</span>
+                <span id="mockTimer" style="color:#b91c1c;">⏱ 03:00:00</span>
+              </div>
+              <div class="mock-q-nav" id="mockNavGrid"></div>
+              <div class="q-card">
+                <div class="q-topic" id="mockQCoverage">FAR • Comprehensive Coverage</div>
+                <div class="q-text" id="mockQText"></div>
+              </div>
+              <div style="display:grid;gap:8px;" id="mockOptsGrid"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn-sec" onclick="stepMockQ(-1)">← Prev</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn-sec" style="color:#b91c1c;border-color:#fca5a5;" onclick="submitMockExam(false)">Submit Exam</button>
+                  <button class="btn-primary" onclick="stepMockQ(1)">Next →</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="mockResultBox" style="display:none;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3 id="modalTitle">Modal</h3>
+      <div id="modalBody"></div>
+      <div style="margin-top:12px;text-align:right;">
+        <button class="btn-sec" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const REWARDS = { easy: 0.25, medium: 0.5, hard: 0.75, difficult: 1.0 };
+const SEASONS = {
+  spring: ["#f7bfd4","#fde7f0","#fff8fa","#db2777","#9d174d","#fff1f2","#fbcfe8"],
+  summer: ["#f59e0b","#fef08a","#fffbeb","#d97706","#92400e","#fef9c3","#fde047"],
+  autumn: ["#ea580c","#fed7aa","#fff7ed","#c2410c","#7c2d12","#ffedd5","#fdba74"],
+  winter: ["#38bdf8","#bae6fd","#f0f9ff","#0284c7","#0c4a6e","#e0f2fe","#7dd3fc"]
+};
+
+const TOS_BANK = {
+  pinnacle: {
+    FAR: [
+      { code: "PIN-FAR-01", title: "Conceptual Framework & FS Presentation", def: "Objective of financial reporting, qualitative characteristics, and PAS 1 presentation.", std: "Conceptual Framework / PAS 1", req: "Relevance, faithful representation, going concern.", trap: "Confusing offsetting rules or OCI items." },
+      { code: "PIN-FAR-02", title: "Cash and Cash Equivalents", def: "Unrestricted cash and short-term highly liquid investments (<= 3 months from acquisition).", std: "PAS 7 / PAS 1", req: "Readily convertible, no material price risk.", trap: "Post-dated checks, sinking funds, and >3-month deposits." },
+      { code: "PIN-FAR-03", title: "Receivables & Impairment", def: "Trade/non-trade receivables, ECL model, factoring, and discounting.", std: "PFRS 9", req: "Business model & SPPI test.", trap: "Recourse vs. without recourse transfers." },
+      { code: "PIN-FAR-04", title: "Inventory & Cost Formulas", def: "Lower of cost and NRV, FIFO, weighted average, retail, gross profit.", std: "PAS 2", req: "Include directly attributable conversion costs.", trap: "Abnormal spoilage and storage costs not needed." },
+      { code: "PIN-FAR-05", title: "PPE, Depreciation & Revaluation", def: "Cost model vs. revaluation model, component depreciation, impairment.", std: "PAS 16 / PAS 36", req: "Probable future economic benefits, reliable cost.", trap: "Revaluation surplus vs. P&L impairment." },
+      { code: "PIN-FAR-06", title: "Intangibles & Goodwill", def: "Identifiable non-monetary assets without physical substance.", std: "PAS 38", req: "Control, identifiability, future benefits.", trap: "Research vs. development capitalization." },
+      { code: "PIN-FAR-07", title: "Leases (Lessee & Lessor)", def: "Right-of-use asset and lease liability recognition.", std: "PFRS 16", req: "Identified asset & control over use.", trap: "Short-term and low-value exemptions." },
+      { code: "PIN-FAR-08", title: "Income Taxes, Employee Benefits & Equity", def: "Deferred tax assets/liabilities, defined benefit plans, EPS/BVPS.", std: "PAS 12 / PAS 19 / PAS 33", req: "Temporary differences & actuarial assumptions.", trap: "Uncertain tax positions and dilution." },
+      { code: "PIN-FAR-09", title: "PFRS for SMEs & Small Entities", def: "Simplified recognition, measurement, and disclosure frameworks.", std: "PFRS for SMEs / SEC Rules", req: "Public accountability threshold.", trap: "Goodwill amortization differences." }
+    ],
+    AFAR: [
+      { code: "PIN-AFAR-01", title: "Partnership Formation, Operations & Dissolution", def: "Capital credits, bonus/goodwill methods, profit/loss allocation.", std: "Civil Code / PFRS", req: "Agreed valuation & sharing ratio.", trap: "Ignoring salary/interest allowances before residual split." },
+      { code: "PIN-AFAR-02", title: "Corporate Liquidation", def: "Statement of affairs, priority claims, deficiency.", std: "FRIA / Liquidation Rules", req: "Secured vs. unsecured claims.", trap: "Administrative expenses rank high." },
+      { code: "PIN-AFAR-03", title: "Home Office & Branch Accounting", def: "Reciprocal accounts, shipments billed above cost, combined FS.", std: "PFRS / Practice", req: "Eliminate unrealized intercompany profit.", trap: "In-transit shipments at year-end." },
+      { code: "PIN-AFAR-04", title: "Cost Accounting (Job Order, Process, Joint & ABC)", def: "Equivalent units, overhead variances, split-off allocation.", std: "Cost Accounting", req: "Accurate cost driver selection.", trap: "Spoilage treatment under FIFO vs. WA." },
+      { code: "PIN-AFAR-05", title: "Forex & Derivatives", def: "Spot/forward rates, hedge accounting, fair value changes.", std: "PFRS 9 / PAS 21", req: "Hedge effectiveness documentation.", trap: "Closing rate vs. historical rate." },
+      { code: "PIN-AFAR-06", title: "Business Combinations & Consolidation", def: "Acquisition method, NCI, goodwill, intercompany eliminations.", std: "PFRS 3 / PFRS 10", req: "Control assessment.", trap: "Pre-acquisition dividends." },
+      { code: "PIN-AFAR-07", title: "Joint Arrangements, NPO & GAM", def: "Joint operations vs. joint ventures, government fund accounting.", std: "PFRS 11 / GAM", req: "Joint control & budgetary accounts.", trap: "Registry vs. ledger accounts." },
+      { code: "PIN-AFAR-08", title: "Revenue from Contracts with Customers", def: "Five-step revenue recognition model.", std: "PFRS 15", req: "Performance obligations & transaction price.", trap: "Variable consideration constraints." }
+    ],
+    MS: [
+      { code: "PIN-MS-01", title: "Cost Concepts & Behavior", def: "Fixed, variable, mixed costs, and relevant range.", std: "Management Accounting", req: "Cost-driver linearity.", trap: "Sunk costs in decision-making." },
+      { code: "PIN-MS-02", title: "CVP Analysis", def: "Break-even point, margin of safety, operating leverage.", std: "Management Accounting", req: "Constant sales mix.", trap: "Multi-product weighted CM." },
+      { code: "PIN-MS-03", title: "Absorption vs. Variable Costing", def: "Fixed manufacturing overhead treatment in inventory.", std: "Management Accounting", req: "Production vs. sales volume.", trap: "Income reconciliation differences." },
+      { code: "PIN-MS-04", title: "Standard Costing & Variance Analysis", def: "Price, efficiency, spending, and volume variances.", std: "Management Accounting", req: "Standard vs. actual quantities.", trap: "Favorable vs. unfavorable sign errors." },
+      { code: "PIN-MS-05", title: "Budgeting & Responsibility Accounting", def: "Master budgets, flexible budgets, KPIs.", std: "Management Accounting", req: "Controllable costs.", trap: "Static budget comparison." },
+      { code: "PIN-MS-06", title: "Relevant Costing & Transfer Pricing", def: "Make-or-buy, special order, opportunity costs.", std: "Management Accounting", req: "Incremental cash flows.", trap: "Idle capacity assumptions." },
+      { code: "PIN-MS-07", title: "Capital Budgeting & Cost of Capital", def: "NPV, IRR, payback, WACC.", std: "Financial Management", req: "Discount rate consistency.", trap: "Mutually exclusive projects." },
+      { code: "PIN-MS-08", title: "Working Capital Management & Economics", def: "EOQ, cash conversion cycle, elasticity, macro indicators.", std: "FM / Economics", req: "Liquidity vs. profitability trade-off.", trap: "Nominal vs. real rates." }
+    ],
+    AUDIT: [
+      { code: "PIN-AUD-01", title: "RA 9298, Ethics & Quality Management", def: "Accountancy Act, independence threats, firm-level QM.", std: "Code of Ethics / ISQM", req: "Objectivity and safeguards.", trap: "Self-review and advocacy threats." },
+      { code: "PIN-AUD-02", title: "Risk-Based Audit Planning & Materiality", def: "Audit risk model, fraud risk, planning procedures.", std: "PSA 300 / 315 / 320", req: "Understand entity and controls.", trap: "Lower materiality = higher sample size." },
+      { code: "PIN-AUD-03", title: "Internal Control & Tests of Controls", def: "COSO components, walkthroughs, sampling.", std: "PSA 330 / 530", req: "Operating effectiveness.", trap: "Control deficiency vs. material weakness." },
+      { code: "PIN-AUD-04", title: "Audit Evidence & CIS", def: "Assertions, confirmations, analytical procedures, IT controls.", std: "PSA 500 / 505 / 520", req: "Sufficiency and appropriateness.", trap: "External vs. internal reliability." },
+      { code: "PIN-AUD-05", title: "Completing the Audit & Audit Reports", def: "Subsequent events, going concern, modified opinions.", std: "PSA 560 / 570 / 700 / 705", req: "Materiality and pervasiveness.", trap: "Qualified vs. adverse vs. disclaimer." },
+      { code: "PIN-AUD-06", title: "Substantive Audit (Cash, AR, Inv, PPE, Liabilities, Equity)", def: "Cut-off, valuation, existence, completeness tests.", std: "PSA 500 Series", req: "Account-specific risk response.", trap: "Window dressing and kiting." },
+      { code: "PIN-AUD-07", title: "Correction of Errors", def: "Counterbalancing vs. non-counterbalancing errors.", std: "Audit Practice", req: "Two-year effect analysis.", trap: "Inventory ending errors." }
+    ],
+    TAX: [
+      { code: "PIN-TAX-01", title: "General Principles & Remedies", def: "Situs, lifeblood doctrine, assessments, protests, refunds.", std: "NIRC", req: "Strict statutory timelines.", trap: "Missed protest/CTA prescriptive periods." },
+      { code: "PIN-TAX-02", title: "Individual Income Taxation", def: "Graduated rates, 8% option, passive income final tax.", std: "NIRC / TRAIN", req: "Taxpayer classification.", trap: "Mixing compensation and business income." },
+      { code: "PIN-TAX-03", title: "Corporate Income Taxation (RCIT / MCIT)", def: "Regular vs. minimum corporate income tax, OSD/itemized.", std: "NIRC / CREATE", req: "4th taxable year MCIT rule.", trap: "Carryforward of excess MCIT." },
+      { code: "PIN-TAX-04", title: "Gross Income, Exclusions & Fringe Benefits", def: "De minimis benefits, FBT grossed-up monetary value.", std: "NIRC", req: "Supervisory/managerial rank for FBT.", trap: "Exempt vs. taxable allowances." },
+      { code: "PIN-TAX-05", title: "Transfer Taxes (Estate & Donor's)", def: "Net estate/gift computation, standard deductions, exemptions.", std: "NIRC / TRAIN", req: "Date of death/donation valuation.", trap: "Conjugal vs. exclusive property." },
+      { code: "PIN-TAX-06", title: "VAT, OPT, Excise & DST", def: "Output/input VAT, exempt/zero-rated sales, percentage taxes.", std: "NIRC", req: "VAT threshold and invoicing rules.", trap: "Input VAT allocation." },
+      { code: "PIN-TAX-07", title: "Local Taxes & Preferential Taxation", def: "Real property tax, local business tax, PEZA/BOI incentives.", std: "LGC / Special Laws", req: "Situs and incentive conditions.", trap: "Double taxation exclusions." }
+    ],
+    RFBT: [
+      { code: "PIN-RFBT-01", title: "Obligations & Contracts", def: "Sources, extinguishment, essential elements, defective contracts.", std: "Civil Code", req: "Consent, object, cause.", trap: "Void vs. voidable vs. rescissible." },
+      { code: "PIN-RFBT-02", title: "Sales & Credit Transactions", def: "Recto/Maceda laws, pledge, mortgage, guaranty.", std: "Civil Code", req: "Perfection and registration.", trap: "Equity vs. right of redemption." },
+      { code: "PIN-RFBT-03", title: "Partnerships & Revised Corporation Code", def: "Articles, voting, fiduciary duties, corporate acts.", std: "RA 11232", req: "Board and stockholder approvals.", trap: "Ultra vires acts." },
+      { code: "PIN-RFBT-04", title: "Cooperatives, Insurance & BP 22", def: "CDA rules, insurable interest, bouncing checks law.", std: "RA 9520 / Insurance Code / BP 22", req: "Notice of dishonor and 5-day grace.", trap: "Knowledge of insufficiency." },
+      { code: "PIN-RFBT-05", title: "FRIA, PCA, Procurement & Special Laws", def: "Rehabilitation, competition, government procurement, privacy.", std: "RA 10142 / 10667 / 9184 / 10173", req: "Statutory thresholds and compliance.", trap: "Exempted transactions." }
+    ]
+  },
+  boa: {
+    FAR: [
+      { code: "BOA-FAR-1", title: "Conceptual Framework & FS Presentation", def: "Financial reporting framework, elements, and statement presentation.", std: "PFRS / PAS 1", req: "Understandability and completeness.", trap: "Current vs. non-current classification." },
+      { code: "BOA-FAR-2", title: "Cash & Financial Assets", def: "Cash, cash equivalents, FVPL, FVOCI, amortized cost.", std: "PAS 7 / PFRS 9", req: "SPPI and business model.", trap: "Reclassification rules." },
+      { code: "BOA-FAR-3", title: "Non-Financial Assets", def: "Inventories, PPE, intangibles, investment property, impairment.", std: "PAS 2 / 16 / 36 / 38 / 40", req: "Recoverable amount testing.", trap: "Reversal of impairment limits." },
+      { code: "BOA-FAR-4", title: "Liabilities & Equity", def: "Provisions, contingencies, bonds, share capital, reserves.", std: "PAS 37 / PFRS 9 / PAS 32", req: "Present obligation from past event.", trap: "Compound financial instruments." },
+      { code: "BOA-FAR-5", title: "Leases, Income Tax & Employee Benefits", def: "Special standards affecting measurement and disclosures.", std: "PFRS 16 / PAS 12 / PAS 19", req: "Temporary differences and obligations.", trap: "Deferred tax valuation." },
+      { code: "BOA-FAR-6", title: "Other Reporting Frameworks", def: "SMEs, small entities, and microenterprises standards.", std: "BOA / SEC Frameworks", req: "Eligibility criteria.", trap: "Transition adjustments." }
+    ],
+    AFAR: [
+      { code: "BOA-AFAR-1", title: "Partnerships & Corporate Liquidation", def: "Formation, operations, dissolution, and winding up.", std: "Civil Code / FRIA", req: "Order of preference.", trap: "Capital deficiency absorption." },
+      { code: "BOA-AFAR-2", title: "Joint Arrangements & Revenue (PFRS 15)", def: "Joint operations, joint ventures, contract revenue.", std: "PFRS 11 / PFRS 15", req: "Control and performance obligations.", trap: "Principal vs. agent." },
+      { code: "BOA-AFAR-3", title: "Home Office, Branch & Business Combinations", def: "Combined and consolidated financial statements.", std: "PFRS 3 / PFRS 10", req: "Acquisition date fair values.", trap: "Step acquisitions." },
+      { code: "BOA-AFAR-4", title: "Derivatives & Foreign Currency", def: "Hedging relationships and translation.", std: "PFRS 9 / PAS 21", req: "Functional currency determination.", trap: "OCI vs. P&L recognition." },
+      { code: "BOA-AFAR-5", title: "NPO, Government Accounting & Cost", def: "Fund accounting, GAM, and cost accumulation.", std: "GAM / Cost Frameworks", req: "Appropriation and allotment controls.", trap: "Reciprocal balances." }
+    ],
+    MS: [
+      { code: "BOA-MS-1", title: "Management Accounting", def: "Cost behavior, CVP, costing systems, budgeting, variance, relevant costs.", std: "BOA MS TOS", req: "Decision relevance.", trap: "Allocated fixed costs." },
+      { code: "BOA-MS-2", title: "Financial Management", def: "Capital budgeting, working capital, financing, risk-return.", std: "BOA MS TOS", req: "Time value of money.", trap: "Reinvestment rate assumptions." },
+      { code: "BOA-MS-3", title: "Economics", def: "Microeconomics, macroeconomics, market structures, policy.", std: "BOA MS TOS", req: "Equilibrium analysis.", trap: "Price ceiling vs. floor effects." }
+    ],
+    AUDIT: [
+      { code: "BOA-AUD-1", title: "Theory: Assurance, Governance & Risk-Based Audit", def: "Concepts, ethics, quality management, planning, internal control.", std: "PSA / ISQM / Code of Ethics", req: "Professional skepticism.", trap: "Assertion-to-procedure mismatch." },
+      { code: "BOA-AUD-2", title: "Theory: Evidence, CIS, Attestation & Reports", def: "Sampling, IT audit, assurance engagements, opinions.", std: "PSA 500-700 Series", req: "Sufficient appropriate evidence.", trap: "Emphasis of matter vs. modified opinion." },
+      { code: "BOA-AUD-3", title: "Practice: Governance, Planning & Risk Response", def: "Engagement execution and substantive procedures.", std: "PSA Practice", req: "Documentation standards.", trap: "Cut-off errors." },
+      { code: "BOA-AUD-4", title: "Practice: Substantive Testing & Communication", def: "Account-level audit programs and reporting.", std: "PSA Practice", req: "Deficiency communication.", trap: "Unadjusted misstatements." }
+    ],
+    TAX: [
+      { code: "BOA-TAX-1", title: "Principles & Remedies", def: "Taxation principles, NIRC remedies, protest and refund rules.", std: "NIRC / BOA TOS", req: "Jurisdiction and exhaustion.", trap: "Prescription periods." },
+      { code: "BOA-TAX-2", title: "Income Taxation", def: "Individuals, corporations, gross income, deductions, FBT.", std: "NIRC / Latest Issuances", req: "Tax base and rate alignment.", trap: "Final vs. creditable withholding." },
+      { code: "BOA-TAX-3", title: "Transfer Taxes", def: "Estate tax and donor's tax.", std: "NIRC / Latest Issuances", req: "Net taxable transfer.", trap: "Exemptions and deductions." },
+      { code: "BOA-TAX-4", title: "Business Taxes (VAT & OPT)", def: "Value-added tax and other percentage taxes.", std: "NIRC / Latest Issuances", req: "Registration and invoicing.", trap: "Input VAT disallowances." },
+      { code: "BOA-TAX-5", title: "DST, Excise, Local Taxes & Preferential Tax", def: "Documentary stamp, excise, LGC, treaties and incentives.", std: "NIRC / LGC / Special Laws", req: "Compliance with current cycle.", trap: "Superseded rates." }
+    ],
+    RFBT: [
+      { code: "BOA-RFBT-1", title: "Obligations, Contracts, Sales & Credit", def: "Core civil commercial obligations and security devices.", std: "Civil Code / BOA TOS", req: "Validity and enforceability.", trap: "Statutory defenses." },
+      { code: "BOA-RFBT-2", title: "Business Organizations & Special Laws", def: "Partnerships, corporations, cooperatives, insurance, banking.", std: "RA 11232 / Special Laws", req: "Regulatory compliance.", trap: "Corporate veil exceptions." },
+      { code: "BOA-RFBT-3", title: "Insolvency, Competition, Procurement & Privacy", def: "FRIA, PCA, procurement rules, data privacy, consumer protection.", std: "BOA RFBT TOS", req: "Statutory procedure.", trap: "Scope exclusions." }
+    ]
+  }
+};
+
+const QUESTION_POOL = {
+  FAR: [
+    { q: "Which item qualifies as a cash equivalent under PAS 7?", opts: ["Treasury bill acquired 2 months before maturity", "Sinking fund for bond redemption", "Post-dated check on hand", "6-month time deposit"], ans: 0, why: "PAS 7 requires cash equivalents to have maturities of 3 months or less from acquisition." },
+    { q: "When is a bank overdraft offset against cash?", opts: ["When repayable on demand and integral to cash management", "Whenever the company has a credit line", "Automatically on every balance sheet", "Never allowed under PFRS"], ans: 0, why: "Overdrafts are usually liabilities unless part of cash management." },
+    { q: "Under PFRS 9, which test determines amortized cost classification?", opts: ["Business model and SPPI test", "Quick ratio and acid test", "Gross profit margin test", "Debt-to-equity covenant"], ans: 0, why: "Financial assets must pass both SPPI and business model tests." },
+    { q: "Which cost is excluded from inventory under PAS 2?", opts: ["Abnormal spoilage and waste", "Import duties", "Non-refundable purchase taxes", "Direct conversion costs"], ans: 0, why: "Abnormal waste is expensed immediately in profit or loss." },
+    { q: "Under PAS 16, component depreciation applies when:", opts: ["Parts have significant cost and different useful lives", "Equipment is fully depreciated", "Asset is held for sale", "Revaluation surplus is zero"], ans: 0, why: "Significant components must be depreciated separately." },
+    { q: "Under PAS 38, which expenditure is expensed as incurred?", opts: ["Research phase costs", "Patent registration fee after approval", "Acquired customer list meeting criteria", "Capitalized development phase"], ans: 0, why: "Research costs cannot be capitalized as intangible assets." },
+    { q: "Under PFRS 16, a lessee initially measures lease liability at:", opts: ["Present value of unpaid lease payments", "Fair value of underlying asset only", "Undiscounted future cash outflows", "Historical book value"], ans: 0, why: "Lease liabilities are discounted using the appropriate lease rate." },
+    { q: "A deductible temporary difference generally creates:", opts: ["Deferred tax asset (subject to recoverability)", "Deferred tax liability", "Current income tax payable", "Revaluation reserve"], ans: 0, why: "Deductible temporary differences yield future tax deductions." },
+    { q: "Which item is normally included in OCI rather than profit or loss?", opts: ["Revaluation surplus on PPE", "Gain on sale of equipment", "Foreign exchange loss on trade AR", "Interest expense on bonds"], ans: 0, why: "PAS 16 routes revaluation surplus through OCI." },
+    { q: "Under PFRS for SMEs, goodwill is generally:", opts: ["Amortized over useful life (max 10 yrs if rebutted)", "Tested only for impairment forever", "Written off to retained earnings immediately", "Excluded from assets"], ans: 0, why: "SMEs amortize goodwill over its estimated useful life." }
+  ],
+  AFAR: [
+    { q: "Under the bonus method upon partner admission, total capital:", opts: ["Equals existing capital plus contribution", "Increases by implied goodwill", "Is reduced by bonus paid", "Ignores asset revaluation"], ans: 0, why: "The bonus method redistributes capital without goodwill." },
+    { q: "In corporate liquidation, which generally has highest priority?", opts: ["Administrative and liquidation expenses", "Common shareholders", "Preferred shareholders", "Subordinated loans"], ans: 0, why: "Cost of administering the estate ranks ahead of general claims." },
+    { q: "In home office and branch accounting, shipments billed above cost require:", opts: ["Eliminating unrealized allowance in combined FS", "Recording revenue in the branch ledger", "Doubling inventory on balance sheet", "Ignoring reciprocal accounts"], ans: 0, why: "Unrealized intercompany markup must be eliminated." },
+    { q: "Under FIFO process costing, equivalent units of production:", opts: ["Exclude beginning WIP work already done", "Include beginning WIP at 100%", "Ignore ending WIP", "Equal units started only"], ans: 0, why: "FIFO isolates current-period work completed." },
+    { q: "Under PFRS 3, acquisition-related costs are generally:", opts: ["Expensed as incurred", "Added to goodwill", "Deducted from NCI", "Deferred in OCI"], ans: 0, why: "Transaction costs are expensed, except debt/equity issue costs." },
+    { q: "A joint operation gives parties:", opts: ["Rights to assets and obligations for liabilities", "Only net asset share", "Sole control over operations", "Automatic consolidation"], ans: 0, why: "Joint operations are accounted for line-by-line by share." },
+    { q: "Under PFRS 15, revenue is recognized when:", opts: ["Performance obligations are satisfied", "Cash is collected in advance", "Contract is signed", "Invoice is printed"], ans: 0, why: "Transfer of control triggers revenue recognition." },
+    { q: "In GAM, allotments represent:", opts: ["Authority to incur obligations", "Actual cash deposited in bank", "Final tax collections", "Equity dividends"], ans: 0, why: "Allotment authorizes agencies to obligate funds." },
+    { q: "A foreign currency forward designated as a fair value hedge:", opts: ["Offsets changes in hedged item fair value in P&L", "Is ignored until maturity", "Always goes to retained earnings", "Replaces functional currency"], ans: 0, why: "Fair value hedges align hedging and hedged P&L impacts." },
+    { q: "Joint product costs allocated by NRV require deducting:", opts: ["Estimated costs to complete and sell", "Income taxes only", "Head office allocations", "Treasury shares"], ans: 0, why: "NRV is selling price less completion and disposal costs." }
+  ],
+  MS: [
+    { q: "If fixed costs rise while CM per unit is unchanged, break-even units:", opts: ["Increase", "Decrease", "Stay unchanged", "Become zero"], ans: 0, why: "Higher fixed costs require more units to cover." },
+    { q: "Under variable costing, fixed manufacturing overhead is:", opts: ["Period expense", "Inventoriable product cost", "Deferred in OCI", "Capitalized as goodwill"], ans: 0, why: "Variable costing treats fixed MOH as a period cost." },
+    { q: "A favorable labor efficiency variance means:", opts: ["Actual hours were less than standard hours", "Wage rate dropped", "Output fell below budget", "Overtime doubled"], ans: 0, why: "Efficiency measures actual vs. standard hours at standard rate." },
+    { q: "Which item is typically irrelevant in a short-term make-or-buy decision?", opts: ["Unavoidable fixed overhead", "Incremental direct materials", "Avoidable supervisor salary", "Opportunity cost of capacity"], ans: 0, why: "Unavoidable costs remain regardless of choice." },
+    { q: "NPV uses which benchmark to accept a project?", opts: ["NPV greater than or equal to zero", "IRR less than WACC", "Payback greater than life", "Accounting rate below 1%"], ans: 0, why: "Non-negative NPV adds shareholder value." },
+    { q: "In EOQ, if annual demand quadruples, optimal order quantity:", opts: ["Doubles", "Quadruples", "Halves", "Stays constant"], ans: 0, why: "EOQ varies with the square root of demand." },
+    { q: "Operating leverage is highest when a firm has:", opts: ["High fixed costs and low variable costs", "Zero fixed costs", "No contribution margin", "Negative sales"], ans: 0, why: "High fixed cost amplifies profit sensitivity to sales." },
+    { q: "WACC weights should primarily be based on:", opts: ["Market values of capital components", "Par values of bonds only", "Unadjusted tax rates", "Historical headcount"], ans: 0, why: "Market weights reflect current economic financing costs." },
+    { q: "Price elasticity of demand > 1 means demand is:", opts: ["Elastic", "Inelastic", "Unitary", "Perfectly fixed"], ans: 0, why: "Quantity changes proportionally more than price." },
+    { q: "Responsibility accounting evaluates managers mainly on:", opts: ["Controllable costs and revenues", "Allocated corporate HQ rent", "Prior-CEO decisions", "Unrelated subsidiary FX"], ans: 0, why: "Fair performance evaluation focuses on controllability." }
+  ],
+  AUDIT: [
+    { q: "Which threat arises when an auditor reviews their own prior non-audit work?", opts: ["Self-review threat", "Familiarity threat", "Intimidation threat", "Advocacy threat"], ans: 0, why: "Evaluating one's own output creates a self-review threat." },
+    { q: "If tolerable misstatement is lowered, required sample size:", opts: ["Increases", "Decreases", "Drops to zero", "Is unaffected"], ans: 0, why: "Tighter materiality requires more audit evidence." },
+    { q: "Which procedure tests operating effectiveness of controls?", opts: ["Reperformance and inquiry with observation", "Foot-checking trial balance only", "Vouching ending cash alone", "Scanning tax calendar"], ans: 0, why: "Tests of controls verify whether controls operated reliably." },
+    { q: "Positive accounts receivable confirmations are most useful when:", opts: ["Risk of material misstatement is high", "Balances are immaterial", "Customers never respond", "Controls are 100% exempt"], ans: 0, why: "Positive confirmations provide stronger direct evidence." },
+    { q: "Pervasive misstatement NOT confined to specific elements warrants:", opts: ["Adverse opinion", "Unmodified opinion", "Emphasis of matter", "Qualified opinion"], ans: 0, why: "PSA 705 requires an adverse opinion for pervasive misstatements." },
+    { q: "Kiting schedules are primarily designed to detect:", opts: ["Inter-bank transfer misstatements at year-end", "Inventory obsolescence", "Unrecorded leases", "Payroll tax brackets"], ans: 0, why: "Kiting exposes timing gaps across bank accounts." },
+    { q: "Subsequent events providing evidence of conditions existing at balance sheet date:", opts: ["Require adjusting financial statements", "Are disclosed only in footnotes", "Are ignored completely", "Trigger immediate liquidation"], ans: 0, why: "Adjusting events refine estimates as of reporting date." },
+    { q: "A counterbalancing error in ending inventory self-corrects after:", opts: ["Two accounting periods", "One month", "Five years", "Never"], ans: 0, why: "Inventory errors reverse net income impact in the next period." },
+    { q: "Going concern material uncertainty with adequate disclosure requires:", opts: ["Unmodified opinion with Going Concern section", "Disclaimer of opinion", "Adverse opinion", "Withdrawal without report"], ans: 0, why: "PSA 570 specifies a dedicated section when disclosed properly." },
+    { q: "Cut-off testing on sales invoices around year-end tests:", opts: ["Occurrence and cutoff assertions", "Valuation of goodwill", "Share capital authorization", "Tax residency"], ans: 0, why: "Cut-off ensures revenues belong to the proper period." }
+  ],
+  TAX: [
+    { q: "Interest from a Philippine peso bank deposit of a resident citizen is:", opts: ["Subject to final withholding tax", "Part of graduated ITR only", "Automatically VAT-exempt output", "A deductible expense"], ans: 0, why: "Passive domestic interest is generally subject to final tax." },
+    { q: "MCIT generally begins in which taxable year of operations?", opts: ["4th taxable year after business commencement", "1st year of registration", "10th year of operations", "Only upon dissolution"], ans: 0, why: "The 4th-year rule governs MCIT applicability." },
+    { q: "Which taxpayer may choose the 8% flat income tax option (subject to rules)?", opts: ["Qualified self-employed individuals/professionals", "Domestic corporations", "Non-resident aliens not engaged in trade", "GOCCs"], ans: 0, why: "The 8% option applies to eligible individuals under thresholds." },
+    { q: "Fringe benefits tax (FBT) generally targets benefits given to:", opts: ["Supervisory or managerial employees", "Rank-and-file employees only", "Independent suppliers", "Foreign governments"], ans: 0, why: "Rank-and-file benefits follow different de minimis/compensation rules." },
+    { q: "A protest against a BIR assessment generally requires filing within:", opts: ["30 days from receipt", "5 days from receipt", "180 days from receipt", "2 years from filing"], ans: 0, why: "Statutory protest deadlines are strictly enforced." },
+    { q: "VAT-exempt transactions generally mean:", opts: ["No output VAT and no input VAT credit", "0% output VAT with input VAT refund", "20% final tax withheld", "Double DST"], ans: 0, why: "Exempt sales do not generate creditable input VAT." },
+    { q: "Estate tax valuation uses property values as of:", opts: ["Time of death of the decedent", "Date of extrajudicial settlement", "End of calendar year", "Date of title transfer"], ans: 0, why: "Transfer taxes anchor on the taxing event date." },
+    { q: "Excess MCIT over RCIT may generally be:", opts: ["Carried forward for 3 consecutive years", "Refunded in cash immediately", "Credited against VAT", "Converted to NOLCO"], ans: 0, why: "MCIT carryforward has a statutory window." },
+    { q: "Donor's tax applies to gratuitous transfers:", opts: ["Inter vivos (during lifetime)", "Mortis causa (upon death)", "Commercial sales at FMV", "Wage payments"], ans: 0, why: "Donations inter vivos trigger donor's tax." },
+    { q: "Which is a primary purpose of documentary stamp tax (DST)?", opts: ["Tax on documents, instruments, and transactions", "Tax on net payroll", "Local barangay clearance fee", "Import tariff quota"], ans: 0, why: "DST taxes specified legal documents and transfers." }
+  ],
+  RFBT: [
+    { q: "Loss of a generic thing due to fortuitous event:", opts: ["Does not extinguish the obligation", "Extinguishes the obligation", "Voids the contract ab initio", "Converts to criminal fraud"], ans: 0, why: "Genus nunquam perit — generic obligations do not perish." },
+    { q: "Essential requisites of a valid contract are:", opts: ["Consent, object certain, and cause", "Notarization, registration, and seal", "Consideration, earnest money, and witness", "Offer, bond, and receipt"], ans: 0, why: "Civil Code Art. 1318 lists consent, object, and cause." },
+    { q: "Under the Revised Corporation Code, corporate powers are exercised by:", opts: ["Board of directors or trustees", "Corporate secretary alone", "External auditor", "SEC commissioner"], ans: 0, why: "Management rests in the board unless delegated." },
+    { q: "In BP 22 cases, notice of dishonor is crucial to prove:", opts: ["Knowledge of insufficiency of funds", "Notarial authority", "Corporate tax ID", "Market value of collateral"], ans: 0, why: "Knowledge element must be established." },
+    { q: "Insurable interest in property must exist:", opts: ["At perfection and at time of loss", "Only at policy renewal", "Only after claim approval", "Never required for marine cargo"], ans: 0, why: "Property insurance requires insurable interest at loss." },
+    { q: "Under Maceda Law, buyer of realty on installment with >=2 yrs payments gets:", opts: ["Grace period and cash surrender value rights", "Automatic forfeiture of all payments", "Zero redemption notice", "Immediate criminal liability"], ans: 0, why: "RA 6552 protects installment buyers of residential real estate." },
+    { q: "Under Data Privacy Act, processing personal data requires:", opts: ["Lawful basis, transparency, and proportionality", "Public broadcast of records", "Unlimited retention", "Waiver of security measures"], ans: 0, why: "RA 10173 mandates core data privacy principles." },
+    { q: "A contract entered into by a minor without representation is generally:", opts: ["Voidable", "Valid and binding", "Inexistent from start", "Criminal"], ans: 0, why: "Vitiated/incapacitated consent makes a contract voidable." },
+    { q: "Cooperatives under RA 9520 operate primarily on:", opts: ["Member patronage and democratic control", "Public stock exchange trading", "Sole proprietorship", "Government appropriations"], ans: 0, why: "Cooperatives serve members' common economic needs." },
+    { q: "Which law governs Philippine competition and merger review?", opts: ["Philippine Competition Act (RA 10667)", "BP 22", "PD 1529", "RA 7610"], ans: 0, why: "PCA regulates anti-competitive agreements and mergers." }
+  ]
+};
+
+function shuffledIndices(len, seed, topicIdx) {
+  const arr = Array.from({ length: len }, (_, i) => i);
+  let s = (seed * 9301 + topicIdx * 49297 + 233280) % 233280;
+  for (let i = arr.length - 1; i > 0; i--) {
+    s = (s * 9301 + 49297) % 233280;
+    const j = s % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildQuestionsForTopic(sub, t) {
+  const pool = QUESTION_POOL[sub] || QUESTION_POOL.FAR;
+  const order = shuffledIndices(pool.length, st.seed, st.topicIdx);
+  return order.map(idx => {
+    const base = pool[idx];
+    return {
+      q: base.q,
+      opts: base.opts,
+      ans: base.ans,
+      why: `${base.why} (Topic: ${t.title})`
+    };
+  });
+}
+
+function getTopicList() {
+  const mode = TOS_BANK[st.tosMode] ? st.tosMode : "pinnacle";
+  return TOS_BANK[mode][st.sub] || TOS_BANK.pinnacle.FAR;
+}
+
+const FLOWERS = {
+  tulip: { name: "🌷 Tulip", color: "#f472b6", stroke: "#9d174d", petal: "#fbcfe8" },
+  rose: { name: "🌹 Rose", color: "#e11d48", stroke: "#881337", petal: "#fda4af" },
+  lily: { name: "🪷 Lily", color: "#f472b6", stroke: "#831843", petal: "#fdf2f8" },
+  sunflower: { name: "🌻 Sunflower", color: "#facc15", stroke: "#a16207", petal: "#fef08a" },
+  sakura: { name: "🌸 Sakura", color: "#f9a8d4", stroke: "#be185d", petal: "#fce7f3" },
+  daisy: { name: "🌼 Daisy", color: "#ffffff", stroke: "#ca8a04", petal: "#facc15" }
+};
+
+const SHOP_ITEMS = [
+  { id: "soil", name: "🪨 Rich Soil", desc: "+15% health & leaves", price: 6, cat: "soil" },
+  { id: "soil_trowel", name: "⛏️ Trowel Mix", desc: "Loosens roots & +10% hp", price: 4, cat: "soil" },
+  { id: "water", name: "💧 Water", desc: "Sprouts & hydrates", price: 5, cat: "water" },
+  { id: "water_dew", name: "🚿 Mist Bottle", desc: "Quick hydration", price: 3, cat: "water" },
+  { id: "pot_basic", name: "🪨 Basic Pot", desc: "Starter clay pot", price: 4, cat: "pot" },
+  { id: "pot_blush", name: "🪴 Blush Pot", desc: "Medium ceramic pot", price: 8, cat: "pot" },
+  { id: "pot_royal", name: "👑 Royal Pot", desc: "Wide gold planter", price: 14, cat: "pot" },
+  { id: "fert_leaf", name: "🍃 Leaf Pack", desc: "More leaves", price: 7, cat: "fert" },
+  { id: "fert_bloom", name: "🌷 Bloom Pack", desc: "More flowers", price: 9, cat: "fert" },
+  { id: "fert_tall", name: "📏 Tall Pack", desc: "Taller stem", price: 8, cat: "fert" },
+  { id: "fert_giant", name: "🌟 Giant Pack", desc: "Bigger plant", price: 11, cat: "fert" }
+];
+
+const STORAGE_KEY = "cpale_made_easy_v10";
+let st = {
+  sub: "FAR", tosMode: "pinnacle", topicIdx: 0, diff: "medium", qIdx: 0, seed: 1,
+  coins: 0, health: 70, sprouted: false, pot: "basic", flower: "tulip",
+  leaves: 0, blooms: 0, sizeMult: 1.0, tallMult: 1.0,
+  inv: { water: 0, soil: 0 },
+  sfx: true, season: "spring", secLeft: 60, qElapsed: 0, qTimes: [], lastAvgSec: null, answeredSet: [],
+  nickname: "CPA Aspirant", roomCode: "CPA-101",
+  scores: [
+    { name: "Mia", score: 8, total: 10 },
+    { name: "Leo", score: 6, total: 10 }
+  ],
+  sessionScore: 0
+};
+let answered = false;
+let shopCat = "soil";
+let setStarted = false;
+let currentPage = 'study';
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      st = { ...st, ...p, inv: { ...st.inv, ...(p.inv || {}) } };
+    }
+  } catch (e) {}
+}
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {} }
+
+let audioCtx = null;
+function getAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+function beep(type = "click") {
+  if (!st.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    if (type === "correct") {
+      o.type = "triangle";
+      o.frequency.setValueAtTime(587, now);
+      o.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.19);
+    } else if (type === "wrong") {
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(260, now);
+      o.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.21);
+    } else {
+      o.type = "sine";
+      o.frequency.setValueAtTime(660, now);
+      o.frequency.exponentialRampToValueAtTime(780, now + 0.05);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.08);
+    }
+  } catch (e) {}
+}
+
+function setSeason(s) {
+  st.season = SEASONS[s] ? s : "spring";
+  const [t, m, b, acc, dark, soft, border] = SEASONS[st.season];
+  const r = document.documentElement.style;
+  r.setProperty("--bg-top", t);
+  r.setProperty("--bg-mid", m);
+  r.setProperty("--bg-bot", b);
+  r.setProperty("--accent", acc);
+  r.setProperty("--accent-dark", dark);
+  r.setProperty("--border-strong", dark);
+  r.setProperty("--soft-bg", soft);
+  r.setProperty("--border-soft", border);
+  r.setProperty("--surface", soft);
+  save();
+}
+function setFlower(f) {
+  beep();
+  st.flower = FLOWERS[f] ? f : "tulip";
+  save();
+  renderFarm();
+}
+
+function init() {
+  load();
+  document.getElementById("seasonSelect").value = st.season;
+  document.getElementById("tosModeSelect").value = st.tosMode;
+  document.getElementById("diffSelect").value = st.diff;
+  if (document.getElementById("flowerSelect")) document.getElementById("flowerSelect").value = st.flower || "tulip";
+  if (!st.displayName) st.displayName = st.nickname || "CPA Aspirant";
+  const dInp = document.getElementById("drawerNameInp");
+  if (dInp) dInp.value = formatCleanName(st.displayName);
+  renderNameplate();
+  document.getElementById("sfxBtn").textContent = `🔊 Click Sound: ${st.sfx ? "ON" : "OFF"}`;
+  setSeason(st.season);
+  renderSubs();
+  renderTopics();
+  renderReviewer();
+  renderQuestion();
+  renderFarm();
+  renderShop();
+  updateTop();
+  attachSwipe();
+  renderTimerLabel();
+  ensureStudyState();
+  renderStudyPage();
+  renderMockSetup();
+  setPage(currentPage);
+  document.addEventListener("pointerdown", () => { getAudioCtx(); }, { passive: true });
+  setInterval(() => {
+    if (setStarted && !answered) {
+      st.qElapsed += 1;
+      st.secLeft = Math.max(0, st.secLeft - 1);
+    }
+    renderTimerLabel();
+  }, 1000);
+}
+
+function updateTop() {
+  document.getElementById("coinPill").textContent = `🪙 ${st.coins.toFixed(2)}`;
+}
+
+function toggleDrawer(open) { document.getElementById("drawerBg").classList.toggle("open", open); }
+function setPage(page) {
+  beep();
+  const target = (page === true || page === "farm") ? "farm" : (page === "study" ? "study" : (page === "mock" ? "mock" : "quiz"));
+  currentPage = target;
+  const pagesEl = document.getElementById("pages");
+  pagesEl.classList.remove("on-quiz", "on-farm", "on-mock");
+  if (target === "quiz") pagesEl.classList.add("on-quiz");
+  if (target === "farm") pagesEl.classList.add("on-farm");
+  if (target === "study") {
+    ensureStudyState();
+    renderStudyPage();
+  }
+  if (target === "mock") {
+    pagesEl.classList.add("on-mock");
+    renderMockSetup();
+  }
+  const farmBtn = document.getElementById("farmJumpBtn");
+  const studyBtn = document.getElementById("studyJumpBtn");
+  const quizBtn = document.getElementById("quizJumpBtn");
+  if (farmBtn) { farmBtn.textContent = "🌱 Farm"; farmBtn.classList.toggle("active-nav", target === "farm"); }
+  if (studyBtn) { studyBtn.textContent = "📖 Study"; studyBtn.classList.toggle("active-nav", target === "study"); }
+  if (quizBtn) { quizBtn.textContent = "📝 Quiz"; quizBtn.classList.toggle("active-nav", target === "quiz"); }
+}
+function togglePage() { beep(); setPage(currentPage === "quiz" ? "farm" : "quiz"); }
+
+function attachSwipe() {
+  const order = ["study", "quiz", "farm", "mock"];
+  let startX = 0, startY = 0;
+  const vp = document.getElementById("viewport");
+  vp.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+  vp.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      const idx = order.indexOf(currentPage);
+      if (dx < 0 && idx < order.length - 1) setPage(order[idx + 1]);
+      if (dx > 0 && idx > 0) setPage(order[idx - 1]);
+    }
+  }, { passive: true });
+}
+
+function setTosMode(m) { beep(); st.tosMode = TOS_BANK[m] ? m : "pinnacle"; st.topicIdx = 0; st.qIdx = 0; st.qTimes = []; st.answeredSet = []; st.lastAvgSec = null; setStarted = false; resetQuestionTimer(); save(); renderSubs(); renderTopics(); renderReviewer(); renderQuestion(); }
+function renderSubs() {
+  const subs = Object.keys(TOS_BANK.pinnacle);
+  document.getElementById("subBar").innerHTML = subs.map(s =>
+    `<button class="sub-btn ${s===st.sub?'active':''}" onclick="selectSub('${s}')">${s}</button>`
+  ).join("");
+}
+function selectSub(s) { beep(); st.sub = s; st.topicIdx = 0; st.qIdx = 0; st.qTimes = []; st.answeredSet = []; st.lastAvgSec = null; setStarted = false; resetQuestionTimer(); save(); renderSubs(); renderTopics(); renderReviewer(); renderQuestion(); }
+function renderTopics() {
+  const list = getTopicList();
+  document.getElementById("topicSelect").innerHTML = list.map((t, i) =>
+    `<option value="${i}" ${i===st.topicIdx?'selected':''}>${t.code}: ${t.title}</option>`
+  ).join("");
+}
+function selectTopic(i) { beep(); st.topicIdx = i; st.qIdx = 0; st.qTimes = []; st.answeredSet = []; st.lastAvgSec = null; resetQuestionTimer(); save(); renderReviewer(); renderQuestion(); }
+function setDiff(d) { beep(); st.diff = d; save(); }
+function resetQuestionTimer() {
+  st.secLeft = 60;
+  st.qElapsed = 0;
+  renderTimerLabel();
+}
+function formatSec(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+function renderTimerLabel() {
+  const avgText = st.lastAvgSec !== null ? ` • Avg ${st.lastAvgSec.toFixed(1)}s` : "";
+  document.getElementById("timerLabel").textContent = `⏱ ${formatSec(st.secLeft)}${avgText}`;
+}
+function newSet() {
+  beep();
+  setStarted = false;
+  st.seed += 1;
+  st.qIdx = 0;
+  st.sessionScore = 0;
+  st.qTimes = [];
+  st.answeredSet = [];
+  st.lastAvgSec = null;
+  resetQuestionTimer();
+  save();
+  renderQuestion();
+}
+
+function toggleReviewer() {
+  const r = document.getElementById("reviewer");
+  r.classList.toggle("open");
+  document.getElementById("revArrow").textContent = r.classList.contains("open") ? "▲" : "▼";
+}
+function renderReviewer() {
+  const list = getTopicList();
+  const t = list[st.topicIdx] || list[0];
+  document.getElementById("revBody").innerHTML = `
+    <div class="rev-grid">
+      <div><strong>Definition:</strong> ${t.def}</div>
+      <div><strong>Standards:</strong> ${t.std}</div>
+      <div><strong>Requisites:</strong> ${t.req}</div>
+      <div><strong>Exam Trap:</strong> ${t.trap}</div>
+    </div>`;
+}
+
+function getQuestion() {
+  const list = getTopicList();
+  const t = list[st.topicIdx] || list[0];
+  const qs = buildQuestionsForTopic(st.sub, t);
+  return { topic: t, item: qs[st.qIdx % qs.length] };
+}
+
+function renderQuestion() {
+  answered = false;
+  const { topic, item } = getQuestion();
+  const qsLen = buildQuestionsForTopic(st.sub, topic).length;
+  document.getElementById("qCounter").textContent = `Q${(st.qIdx % qsLen) + 1} / ${qsLen}`;
+  document.getElementById("qTopic").textContent = `${st.sub}: ${topic.title}`;
+  document.getElementById("qText").textContent = item.q;
+  document.getElementById("feedbackBox").className = "feedback";
+  document.getElementById("nextBtn").style.display = "none";
+
+  document.getElementById("optsGrid").innerHTML = item.opts.map((o, i) =>
+    `<button class="opt-btn" onclick="pickOpt(${i}, this)">${String.fromCharCode(65 + i)}. ${o}</button>`
+  ).join("");
+  const startBtn = document.getElementById("startBtn");
+  if (startBtn) startBtn.textContent = setStarted ? "⏸ Set Running" : "▶ Start Set";
+}
+
+function startSet() {
+  beep();
+  setStarted = true;
+  answered = false;
+  resetQuestionTimer();
+  const btn = document.getElementById("startBtn");
+  if (btn) btn.textContent = "⏸ Set Running";
+  document.querySelectorAll(".opt-btn").forEach(b => b.disabled = false);
+}
+function pickOpt(idx, btn) {
+  if (!setStarted) {
+    startSet();
+  }
+  if (answered) return;
+  answered = true;
+  beep();
+  const { item } = getQuestion();
+  const btns = document.querySelectorAll(".opt-btn");
+  btns.forEach((b, i) => {
+    if (i === item.ans) b.classList.add("correct");
+    else if (i === idx) b.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback show";
+  if (idx === item.ans) {
+    beep("correct");
+    const gain = REWARDS[st.diff] || 0.5;
+    st.coins = Number((st.coins + gain).toFixed(2));
+    st.sessionScore += 1;
+    st.health = Math.min(100, st.health + 5);
+    fb.innerHTML = `✅ <strong>Correct!</strong> +${gain.toFixed(2)} coins earned. ${item.why}`;
+  } else {
+    beep("wrong");
+    st.health = Math.max(20, st.health - 8);
+    fb.innerHTML = `❌ <strong>Review rule:</strong> ${item.why}`;
+  }
+  const { topic } = getQuestion();
+  const qsLen = buildQuestionsForTopic(st.sub, topic).length;
+  const qSlot = st.qIdx % qsLen;
+  st.qTimes[qSlot] = st.qElapsed;
+  if (!st.answeredSet.includes(qSlot)) st.answeredSet.push(qSlot);
+  if (st.answeredSet.length >= qsLen) {
+    const validTimes = st.qTimes.filter(v => typeof v === "number");
+    const avg = validTimes.length ? validTimes.reduce((a, b) => a + b, 0) / validTimes.length : 0;
+    st.lastAvgSec = avg;
+    fb.innerHTML += `<br/>📊 <strong>Set Complete!</strong> Average time per question: <strong>${avg.toFixed(1)}s</strong> (${st.sessionScore}/${qsLen} correct). Tap <em>New Set</em> for a fresh set.`;
+    renderTimerLabel();
+  }
+  save(); updateTop(); renderFarm();
+  document.getElementById("nextBtn").style.display = "inline-block";
+}
+
+function nextQ() {
+  beep();
+  const totalQs = buildQuestionsForTopic(st.sub, getTopicList()[st.topicIdx] || getTopicList()[0]).length;
+  st.qIdx = (st.qIdx + 1) % Math.max(1, totalQs);
+  resetQuestionTimer();
+  save();
+  renderQuestion();
+}
+
+let shopKindOpen = false;
+function setShopCat(cat) {
+  beep();
+  if (shopCat === cat) {
+    shopKindOpen = !shopKindOpen;
+  } else {
+    shopCat = cat;
+    shopKindOpen = true;
+  }
+  document.querySelectorAll(".shop-cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === cat && shopKindOpen));
+  renderShop();
+}
+
+function renderShop() {
+  const grid = document.getElementById("shopGrid");
+  if (!grid) return;
+  grid.classList.toggle("open", shopKindOpen);
+  if (!shopKindOpen) {
+    grid.innerHTML = "";
+    return;
+  }
+  const items = SHOP_ITEMS.filter(it => it.cat === shopCat);
+  grid.innerHTML = items.map(it => `
+    <div class="item-card">
+      <div class="item-title">${it.name}</div>
+      <div class="item-price">🪙 ${it.price.toFixed(2)}</div>
+      <div class="item-sub">${it.desc}</div>
+      <button class="btn-sec" onclick="buyItem('${it.id}')">Buy</button>
+    </div>
+  `).join("");
+}
+
+function buyItem(id) {
+  const it = SHOP_ITEMS.find(x => x.id === id);
+  if (!it) return;
+  if (st.coins < it.price) {
+    document.getElementById("farmMsg").textContent = `Need ${it.price.toFixed(2)} coins for ${it.name}. Answer more quiz items!`;
+    return;
+  }
+  beep();
+  st.coins = Number((st.coins - it.price).toFixed(2));
+  if (id === "water" || id === "water_dew") st.inv.water += 1;
+  if (id === "soil" || id === "soil_trowel") st.inv.soil += 1;
+  if (id === "pot_basic") st.pot = "basic";
+  if (id === "pot_blush") st.pot = "blush";
+  if (id === "pot_royal") st.pot = "royal";
+  if (id === "fert_leaf") st.leaves += 2;
+  if (id === "fert_bloom") st.blooms += 1;
+  if (id === "fert_tall") st.tallMult = Math.min(1.45, Number((st.tallMult + 0.12).toFixed(2)));
+  if (id === "fert_giant") st.sizeMult = Math.min(1.45, Number((st.sizeMult + 0.14).toFixed(2)));
+  document.getElementById("farmMsg").textContent = `Bought ${it.name}!`;
+  save(); updateTop(); renderFarm();
+}
+
+function useWater() {
+  if (st.inv.water <= 0) { document.getElementById("farmMsg").textContent = "No Water left. Buy Water (5 coins) in Shop."; return; }
+  beep();
+  st.inv.water -= 1;
+  st.sprouted = true;
+  st.health = Math.min(100, st.health + 15);
+  document.getElementById("farmMsg").textContent = "Watered! Your seed sprouted and is thriving.";
+  save(); renderFarm();
+}
+
+function useSoil() {
+  if (st.inv.soil <= 0) { document.getElementById("farmMsg").textContent = "No Soil left. Buy Rich Soil (6 coins) in Shop."; return; }
+  beep();
+  st.inv.soil -= 1;
+  st.health = Math.min(100, st.health + 15);
+  st.leaves += 1;
+  document.getElementById("farmMsg").textContent = "Rich Soil added! Roots & leaves strengthened.";
+  save(); renderFarm();
+}
+
+function toggleCartPanel() {
+  beep();
+  const panel = document.getElementById("shopPanel");
+  const btn = document.getElementById("cartToggleBtn");
+  const isOpen = panel.classList.toggle("open");
+  if (!isOpen) {
+    shopKindOpen = false;
+    document.querySelectorAll(".shop-cat-btn").forEach(b => b.classList.remove("active"));
+    renderShop();
+  }
+  if (btn) btn.classList.toggle("open", isOpen);
+}
+
+function renderFarm() {
+  if (document.getElementById("flowerSelect")) document.getElementById("flowerSelect").value = st.flower || "tulip";
+
+  const potColor = st.pot === "royal" ? "#eab308" : st.pot === "blush" ? "#ec4899" : "#a8a29e";
+  const potWidth = st.pot === "royal" ? 110 : st.pot === "blush" ? 96 : 74;
+  const potX = 120 - potWidth / 2;
+
+  let svg = `<rect x="${potX}" y="156" width="${potWidth}" height="48" rx="12" fill="${potColor}" stroke="#44403c" stroke-width="3"/>`;
+  if (!st.sprouted) {
+    svg += `<ellipse cx="120" cy="150" rx="18" ry="12" fill="#92400e" stroke="#451a03" stroke-width="3"/>`;
+  } else {
+    const stemTop = Math.round(156 - 58 * st.tallMult);
+    svg += `<path d="M120 156 Q120 ${Math.round((156+stemTop)/2)} 120 ${stemTop}" stroke="#16a34a" stroke-width="${Math.round(8 * st.sizeMult)}" fill="none" stroke-linecap="round"/>`;
+    const leafCount = Math.min(4, 1 + Math.floor(st.leaves / 2));
+    for (let i = 0; i < leafCount; i++) {
+      const dir = i % 2 === 0 ? -1 : 1;
+      const ly = 136 - i * 14;
+      svg += `<ellipse cx="${120 + dir * 24 * st.sizeMult}" cy="${ly}" rx="18" ry="8" transform="rotate(${dir * -24} ${120 + dir * 24} ${ly})" fill="#22c55e" stroke="#14532d" stroke-width="2"/>`;
+    }
+    const fl = FLOWERS[st.flower] || FLOWERS.tulip;
+    const bloomCount = Math.min(3, Math.max(1, st.blooms));
+    const offsets = bloomCount === 1 ? [0] : bloomCount === 2 ? [-22, 22] : [-30, 0, 30];
+    offsets.forEach((ox, idx) => {
+      const bx = 120 + ox;
+      const by = stemTop - (idx === 1 ? 12 : 0);
+      const r = 14 * st.sizeMult;
+      if (st.flower === "sunflower") {
+        svg += `<circle cx="${bx}" cy="${by}" r="${r * 1.15}" fill="${fl.petal}" stroke="${fl.stroke}" stroke-width="2.5"/>`;
+        svg += `<circle cx="${bx}" cy="${by}" r="${r * 0.58}" fill="#78350f"/>`;
+      } else if (st.flower === "rose") {
+        svg += `<circle cx="${bx}" cy="${by}" r="${r}" fill="${fl.color}" stroke="${fl.stroke}" stroke-width="3"/>`;
+        svg += `<circle cx="${bx}" cy="${by}" r="${r * 0.45}" fill="${fl.petal}"/>`;
+      } else if (st.flower === "lily") {
+        for (let p = 0; p < 6; p++) {
+          const ang = (p * 60 * Math.PI) / 180;
+          const px = bx + Math.cos(ang) * r * 0.85;
+          const py = by + Math.sin(ang) * r * 0.85;
+          svg += `<ellipse cx="${px}" cy="${py}" rx="${r*0.62}" ry="${r*0.32}" transform="rotate(${p*60} ${px} ${py})" fill="${fl.color}" stroke="${fl.stroke}" stroke-width="1.6"/>`;
+        }
+        svg += `<circle cx="${bx}" cy="${by}" r="${r*0.28}" fill="${fl.petal}" stroke="${fl.stroke}" stroke-width="1.2"/>`;
+      } else if (st.flower === "daisy") {
+        for (let p = 0; p < 8; p++) {
+          const ang = (p * 45 * Math.PI) / 180;
+          const px = bx + Math.cos(ang) * r * 0.78;
+          const py = by + Math.sin(ang) * r * 0.78;
+          svg += `<ellipse cx="${px}" cy="${py}" rx="${r*0.48}" ry="${r*0.26}" transform="rotate(${p*45} ${px} ${py})" fill="${fl.color}" stroke="${fl.stroke}" stroke-width="1.5"/>`;
+        }
+        svg += `<circle cx="${bx}" cy="${by}" r="${r*0.38}" fill="${fl.petal}" stroke="${fl.stroke}" stroke-width="1.5"/>`;
+      } else if (st.flower === "sakura") {
+        for (let p = 0; p < 5; p++) {
+          const ang = (p * 72 * Math.PI) / 180;
+          svg += `<circle cx="${bx + Math.cos(ang)*r*0.65}" cy="${by + Math.sin(ang)*r*0.65}" r="${r*0.55}" fill="${fl.color}" stroke="${fl.stroke}" stroke-width="1.5"/>`;
+        }
+        svg += `<circle cx="${bx}" cy="${by}" r="${r*0.28}" fill="#fef08a"/>`;
+      } else {
+        svg += `<path d="M${bx-r} ${by+r*0.5} Q${bx-r} ${by-r*1.1} ${bx} ${by-r*0.4} Q${bx+r} ${by-r*1.1} ${bx+r} ${by+r*0.5} Z" fill="${fl.color}" stroke="${fl.stroke}" stroke-width="2.5"/>`;
+      }
+    });
+  }
+  document.getElementById("farmSvg").innerHTML = svg;
+}
+
+
+
+const STUDY_NOTES = {
+  "PIN-FAR-01": {
+    shortcuts: [
+      "Objective: Decision-useful information for existing and potential investors, lenders, and creditors (including stewardship).",
+      "Fundamental QCs: Relevance (predictive/confirmatory value + materiality) and Faithful Representation (complete, neutral, free from error).",
+      "Enhancing QCs: Comparability, Verifiability, Timeliness, and Understandability.",
+      "Going concern: At least 12 months from reporting date; offsetting assets against liabilities is prohibited unless permitted."
+    ],
+    full: "The Conceptual Framework and PAS 1 govern how financial statements are prepared and presented. Substance over legal form always takes precedence. Among qualitative characteristics, deficiencies in relevance or faithful representation cannot be cured by comparability, verifiability, timeliness, or understandability. Under PAS 1, watch current versus non-current classification, OCI versus profit or loss, and strict netting prohibitions."
+  },
+  "PIN-FAR-02": {
+    shortcuts: [
+      "Cash equivalents: Short-term, highly liquid investments with maturities of 3 months or less from acquisition (not remaining maturity at year-end).",
+      "Restricted cash: Exclude from cash and cash equivalents (e.g., sinking funds, escrow accounts, legally restricted compensating balances).",
+      "Bank overdraft: Liability by default; offset only when repayable on demand and integral to cash management.",
+      "Bank reconciliation: Book side = credit memos, NSF checks, bank charges, errors; Bank side = deposits in transit, outstanding checks, errors."
+    ],
+    full: "Under PAS 7, cash equivalents must be readily convertible to known amounts of cash and subject to insignificant risk of changes in value—so the three-month threshold is measured from acquisition date, not balance sheet date. Post-dated checks, IOUs, travel advances, and restricted funds are excluded from cash. For bank reconciliations, adjust the party that has not yet recorded the item or error."
+  },
+  "PIN-FAR-03": {
+    shortcuts: [
+      "PFRS 9 measurement: Amortized cost (hold to collect + SPPI), FVOCI (hold and sell + SPPI), FVPL (residual/default).",
+      "ECL model: 12-month ECL (Stage 1), Lifetime ECL (Stages 2 and 3); simplified approach applies to trade receivables and contract assets.",
+      "Factoring without recourse: Derecognize receivables (gain or loss in P&L); any holdback is a receivable.",
+      "Notes receivable: Measure at present value using effective interest; accrued interest = Principal x Rate x Time."
+    ],
+    full: "Exam questions on receivables focus heavily on PFRS 9 classification and derecognition. Factoring without recourse transfers substantially all risks and rewards, supporting derecognition. When recourse or collateralized borrowing features exist, evaluate continuing involvement. Expected credit losses are forward-looking and do not require an incurred default event."
+  },
+  "PIN-FAR-04": {
+    shortcuts: [
+      "PAS 2 rule: Lower of Cost and NRV (generally applied on an item-by-item basis).",
+      "NRV = Estimated selling price - estimated completion costs - estimated selling costs.",
+      "Cost formulas: FIFO, Weighted Average, and Specific Identification (LIFO is not permitted under PFRS).",
+      "Exclude: Abnormal spoilage, storage costs (unless required in production), administrative overhead, and selling costs."
+    ],
+    full: "Inventory cost under PAS 2 includes purchase price, import duties, non-refundable taxes, freight-in, and systematic conversion costs. Write-downs to NRV are recognized as an expense in the period they occur. Reversals are permitted up to the original write-down when NRV recovers."
+  },
+  "PIN-FAR-05": {
+    shortcuts: [
+      "PAS 16 initial cost: Purchase price + directly attributable costs + PV of decommissioning/restoration obligations.",
+      "Measurement models: Cost model versus Revaluation model (fair value at revaluation date less subsequent depreciation and impairment).",
+      "Revaluation surplus: Recognized in OCI; transferred to retained earnings upon derecognition or systematically as used.",
+      "PAS 36 impairment: Recoverable amount = higher of fair value less costs to sell and value in use."
+    ],
+    full: "For PPE, trade discounts are deducted, and borrowing costs are capitalized for qualifying assets. Under PAS 36, compare carrying amount with recoverable amount and recognize impairment loss in profit or loss unless reversing a prior revaluation decrease. Reversals cannot exceed the carrying amount that would have been determined net of depreciation."
+  },
+  "PIN-FAR-06": {
+    shortcuts: [
+      "PAS 38 criteria: Identifiable, controlled, and capable of generating future economic benefits.",
+      "Research costs: Expensed as incurred. Development costs: Capitalized only when all six PAS 38 criteria are satisfied.",
+      "Internally generated goodwill, brands, mastheads, and customer lists: Never capitalized.",
+      "Useful life: Finite (amortize systematically) versus Indefinite (no amortization, annual impairment testing)."
+    ],
+    full: "A common exam trap in intangibles is distinguishing internally generated items from acquired ones. Identifiable intangibles acquired in a business combination or separately may be recognized if criteria are met, whereas internally generated goodwill and research expenditures must be expensed immediately."
+  },
+  "PIN-FAR-07": {
+    shortcuts: [
+      "PFRS 16 lessee: Recognize right-of-use asset and lease liability at commencement (PV of unpaid lease payments).",
+      "Exemptions: Short-term leases (<= 12 months with no purchase option) and low-value underlying assets.",
+      "Subsequent ROU: Cost model; depreciate over shorter of lease term or useful life unless ownership transfers.",
+      "Lessor: Classify as finance lease or operating lease."
+    ],
+    full: "Under PFRS 16, most lessee arrangements are recognized on the balance sheet. Discount using the implicit interest rate if determinable; otherwise use the lessee incremental borrowing rate. If a purchase option is reasonably certain to be exercised, depreciate the right-of-use asset over the underlying asset useful life."
+  },
+  "PIN-FAR-08": {
+    shortcuts: [
+      "PAS 12: Tax base versus carrying amount determines temporary differences and DTA/DTL.",
+      "PAS 19: Defined benefit remeasurements (actuarial gains/losses, plan asset returns) go to OCI and are not reclassified.",
+      "PAS 33: Basic EPS = (Net income - preferred dividends) / WANCS; test dilution for Diluted EPS."
+    ],
+    full: "For deferred taxes, taxable temporary differences generally produce deferred tax liabilities, while deductible temporary differences produce deferred tax assets subject to probable future taxable profit. Under PAS 33, stock dividends and stock splits require retroactive adjustment across comparative periods."
+  },
+  "PIN-FAR-09": {
+    shortcuts: [
+      "PFRS for SMEs: Applies to entities without public accountability that publish general-purpose financial statements.",
+      "Goodwill: Amortized over useful life (maximum 10 years if not reliably estimable).",
+      "Borrowing costs and development costs: Expensed as incurred under SMEs."
+    ],
+    full: "PFRS for SMEs simplifies recognition and measurement relative to full PFRS. It does not allow the OCI revaluation model for PPE, avoids complex impairment reversal mechanics, and requires systematic amortization of goodwill."
+  }
+};
+
+function getStudyNote(code, topic) {
+  if (STUDY_NOTES[code]) return STUDY_NOTES[code];
+  return {
+    shortcuts: [
+      `Core focus: ${topic.title}`,
+      `Basis / Standard: ${topic.std}`,
+      `Key requisites: ${topic.req}`,
+      `Exam trap: ${topic.trap}`
+    ],
+    full: `${topic.def} Under ${topic.std}, verify all requisites (${topic.req}) and watch out for this common exam trap: ${topic.trap}`
+  };
+}
+
+function ensureStudyState() {
+  if (!window.studyState) {
+    window.studyState = { sub: st.sub, tosMode: st.tosMode, topicIdx: 0, view: 'shortcuts' };
+  }
+}
+
+function openStudyMode() {
+  beep();
+  ensureStudyState();
+  setPage("study");
+}
+
+function setStudySub(s) {
+  beep();
+  ensureStudyState();
+  window.studyState.sub = s;
+  window.studyState.topicIdx = 0;
+  renderStudyPage();
+}
+
+function setStudyTos(m) {
+  beep();
+  ensureStudyState();
+  window.studyState.tosMode = TOS_BANK[m] ? m : "pinnacle";
+  window.studyState.topicIdx = 0;
+  renderStudyPage();
+}
+
+function setStudyTopic(i) {
+  beep();
+  ensureStudyState();
+  window.studyState.topicIdx = Number(i) || 0;
+  renderStudyPage();
+}
+
+function stepStudyTopic(delta) {
+  beep();
+  ensureStudyState();
+  const list = (TOS_BANK[window.studyState.tosMode] && TOS_BANK[window.studyState.tosMode][window.studyState.sub]) || TOS_BANK.pinnacle.FAR;
+  window.studyState.topicIdx = (window.studyState.topicIdx + delta + list.length) % list.length;
+  renderStudyPage();
+}
+
+function setStudyView(v) {
+  beep();
+  ensureStudyState();
+  window.studyState.view = v === "full" ? "full" : "shortcuts";
+  renderStudyPage();
+}
+
+function renderStudyPage() {
+  ensureStudyState();
+  const ss = window.studyState;
+  const view = ss.view === "full" ? "full" : "shortcuts";
+  const subs = Object.keys(TOS_BANK.pinnacle);
+  const list = (TOS_BANK[ss.tosMode] && TOS_BANK[ss.tosMode][ss.sub]) || TOS_BANK.pinnacle.FAR;
+  if (ss.topicIdx >= list.length) ss.topicIdx = 0;
+  const t = list[ss.topicIdx] || list[0];
+  const note = getStudyNote(t.code, t);
+
+  const subBar = document.getElementById("studySubBar");
+  if (subBar) {
+    subBar.innerHTML = subs.map(s =>
+      `<button class="sub-btn ${s === ss.sub ? 'active' : ''}" onclick="setStudySub('${s}')">${s}</button>`
+    ).join("");
+  }
+
+  const tosSel = document.getElementById("studyTosSelect");
+  if (tosSel) tosSel.value = ss.tosMode;
+
+  const topicSel = document.getElementById("studyTopicSelect");
+  if (topicSel) {
+    topicSel.innerHTML = list.map((item, idx) =>
+      `<option value="${idx}" ${idx === ss.topicIdx ? 'selected' : ''}>${item.code}: ${item.title}</option>`
+    ).join("");
+  }
+
+  const btnS = document.getElementById("studyBtnShortcuts");
+  const btnF = document.getElementById("studyBtnFull");
+  if (btnS) btnS.className = view === "shortcuts" ? "btn-primary" : "btn-sec";
+  if (btnF) btnF.className = view === "full" ? "btn-primary" : "btn-sec";
+
+  const titleEl = document.getElementById("studyTopicTitle");
+  if (titleEl) titleEl.textContent = `${ss.sub}: ${t.title}`;
+
+  const bodyEl = document.getElementById("studyNoteBody");
+  if (bodyEl) {
+    bodyEl.innerHTML = view === "full"
+      ? `<div style="font-size:0.94rem;line-height:1.65;color:#1e293b;">${note.full}</div>
+         <div style="margin-top:10px;font-size:0.84rem;color:#475569;"><strong>Standards:</strong> ${t.std} • <strong>Requisites:</strong> ${t.req}</div>`
+      : `<ul style="padding-left:18px;display:grid;gap:8px;font-size:0.92rem;line-height:1.5;color:#0f172a;font-weight:700;">
+           ${note.shortcuts.map(pt => `<li>${pt}</li>`).join("")}
+         </ul>`;
+  }
+}
+
+
+const MOCK_BANK = {
+  FAR: [
+    { cov: "Conceptual Framework & PAS 1", q: "Entity X classifies a 10-year loan with a covenant breach at year-end as non-current because the lender granted a 14-month grace period before the financial statements were authorized for issue. Which PAS 1 rule governs?", opts: ["Non-current if grace period ends >=12 months after reporting date", "Current because breach existed at reporting date", "Non-current automatically upon waiver", "Current unless refinanced before year-end"], ans: 0 },
+    { cov: "Cash & Cash Equivalents (PAS 7)", q: "Entity A bought a 180-day commercial paper 70 days before year-end with an agreement to resell at a fixed price in 25 days. How is it classified?", opts: ["Cash equivalent", "Held-to-maturity investment", "FVPL trading asset", "Restricted cash"], ans: 0 },
+    { cov: "Receivables & ECL (PFRS 9)", q: "Trade receivables with no significant financing component are measured for impairment using:", opts: ["Simplified approach (lifetime ECL)", "12-month ECL only if past due >90 days", "Incurred loss model", "Fair value through OCI"], ans: 0 },
+    { cov: "Inventory & NRV (PAS 2)", q: "Under PAS 2, a reversal of a previous inventory write-down to NRV is limited to:", opts: ["Original write-down amount", "Current replacement cost", "Estimated selling price", "Gross profit margin"], ans: 0 },
+    { cov: "PPE & Impairment (PAS 16 / 36)", q: "A revalued asset suffers an impairment loss exceeding its revaluation surplus. Where is the excess recognized?", opts: ["Profit or loss", "Other comprehensive income", "Share premium", "Retained earnings directly"], ans: 0 },
+    { cov: "Intangibles (PAS 38)", q: "Which internally generated item is eligible for capitalization once all six PAS 38 criteria are met?", opts: ["Development costs of a prototype", "Customer lists", "Brand mastheads", "Goodwill"], ans: 0 },
+    { cov: "Leases (PFRS 16)", q: "A lessee enters into a 5-year lease with a bargain purchase option. Over what period is the ROU asset depreciated?", opts: ["Useful life of the underlying asset", "Shorter of lease term or useful life", "10 years", "Remaining economic life of lessor"], ans: 0 },
+    { cov: "Income Taxes (PAS 12)", q: "An asset has a carrying amount of P10M and a tax base of P7M (tax rate 25%). What is recognized?", opts: ["DTL of P750,000", "DTA of P750,000", "DTL of P250,000", "No deferred tax"], ans: 0 },
+    { cov: "Employee Benefits (PAS 19)", q: "Remeasurements of a defined benefit obligation are:", opts: ["Recognized in OCI and never reclassified to P&L", "Amortized over service life in P&L", "Reclassified to P&L upon settlement", "Deducted from share capital"], ans: 0 },
+    { cov: "EPS (PAS 33)", q: "In computing diluted EPS, convertible preference shares are assumed converted at:", opts: ["Beginning of period or issuance date if later", "Reporting date only", "End of comparative period", "Exercise price date"], ans: 0 }
+  ],
+  AFAR: [
+    { cov: "Partnerships", q: "Under the bonus method, when a new partner contributes less than proportionate book capital, the difference is:", opts: ["Allocated to old partners per P&L ratio", "Recorded as negative goodwill", "Expensed immediately", "Credited to revaluation surplus"], ans: 0 },
+    { cov: "Corporate Liquidation", q: "In a statement of affairs, assets pledged to fully secured creditors are:", opts: ["Offset directly against the secured debt", "Pooled with free assets first", "Subordinated to taxes", "Excluded from total assets"], ans: 0 },
+    { cov: "Home Office & Branch", q: "Unrealized profit in ending branch inventory from home office shipments is eliminated against:", opts: ["Allowance for overvaluation & COGS", "Branch retained earnings", "Cash in transit", "Paid-in capital"], ans: 0 },
+    { cov: "Process Costing", q: "Under weighted-average costing, equivalent units for materials added at the start of production equal:", opts: ["Units completed + ending WIP (100%)", "Units completed - beg WIP", "Ending WIP only", "Units started only"], ans: 0 },
+    { cov: "Business Combinations (PFRS 3)", q: "In a bargain purchase, the acquirer first reassesses:", opts: ["Identification and measurement of net assets & consideration", "Goodwill impairment", "NCI fair value", "Deferred tax rate"], ans: 0 },
+    { cov: "Consolidation (PFRS 10)", q: "Upstream sale of inventory by a subsidiary (80% owned) leaves unrealized profit at year-end. NCI is reduced by:", opts: ["20% of unrealized profit", "80% of unrealized profit", "100% of unrealized profit", "Zero"], ans: 0 },
+    { cov: "Revenue (PFRS 15)", q: "Variable consideration is included in the transaction price only to the extent it is:", opts: ["Highly probable no significant reversal will occur", "Collected in cash", "Approved by board", "Billed on invoice"], ans: 0 },
+    { cov: "Foreign Currency (PAS 21)", q: "Exchange differences on monetary items forming part of a net investment in a foreign operation go to:", opts: ["OCI until disposal", "Immediate P&L", "Share capital", "Goodwill"], ans: 0 }
+  ],
+  MS: [
+    { cov: "CVP Analysis", q: "If selling price and variable cost per unit both increase by 20%, the break-even point in units:", opts: ["Remains unchanged (if FC unchanged)", "Increases by 20%", "Decreases by 20%", "Doubles"], ans: 0 },
+    { cov: "Absorption vs Variable", q: "When units produced exceed units sold, absorption costing net income is higher because:", opts: ["Fixed MOH is deferred in ending inventory", "Variable MOH is deferred", "Selling expenses are capitalized", "Contribution margin rises"], ans: 0 },
+    { cov: "Variance Analysis", q: "A favorable labor rate variance combined with an unfavorable efficiency variance most likely indicates:", opts: ["Use of less-skilled workers", "Higher overtime premiums", "Lower machine speed", "Price inflation"], ans: 0 },
+    { cov: "Relevant Costing", q: "In a constrained-resource decision, production priority is ranked by:", opts: ["Contribution margin per scarce resource unit", "Gross margin percentage", "Selling price", "Unit variable cost"], ans: 0 },
+    { cov: "Capital Budgeting", q: "For mutually exclusive projects with unequal lives, the proper comparison tool is:", opts: ["Equivalent annual annuity / replacement chain", "Simple payback period", "Accounting rate of return", "Profitability index alone"], ans: 0 },
+    { cov: "Cost of Capital", q: "Flotation costs on a new equity issue are best reflected by:", opts: ["Adjusting initial cash inflow / NPV", "Adding to WACC forever", "Ignoring in DCF", "Treating as tax credit"], ans: 0 }
+  ],
+  AUDIT: [
+    { cov: "Ethics & QM", q: "Audit fee dependency on a single assurance client primarily creates which threat?", opts: ["Self-interest threat", "Advocacy threat", "Familiarity threat", "Intimidation threat"], ans: 0 },
+    { cov: "Risk & Materiality", q: "If inherent risk and control risk are both assessed as high, acceptable detection risk must be:", opts: ["Lowered", "Raised", "Ignored", "Set equal to audit risk"], ans: 0 },
+    { cov: "Audit Evidence", q: "Which evidence provides the strongest support for existence of accounts receivable?", opts: ["Direct external confirmation from customers", "Sales invoices on file", "Aged trial balance", "Management representation letter"], ans: 0 },
+    { cov: "Audit Reports", q: "Inability to obtain sufficient appropriate evidence that is pervasive but not material? No—pervasive scope limitation requires:", opts: ["Disclaimer of opinion", "Qualified opinion", "Adverse opinion", "Emphasis of matter"], ans: 0 },
+    { cov: "Correction of Errors", q: "An understated beginning inventory discovered after closing the prior year affects current-year:", opts: ["COGS overstated, net income understated", "COGS understated, net income overstated", "No effect on current year", "Cash balance only"], ans: 0 }
+  ],
+  TAX: [
+    { cov: "Remedies", q: "Failure to file a protest within 30 days from receipt of a Final Assessment Notice makes the assessment:", opts: ["Final, executory, and demandable", "Void ab initio", "Suspended for 180 days", "Automatically refundable"], ans: 0 },
+    { cov: "Income Tax", q: "Minimum Corporate Income Tax (MCIT) is 2% of gross income starting on the:", opts: ["4th taxable year following commencement", "1st taxable year", "7th taxable year", "Date of SEC registration"], ans: 0 },
+    { cov: "Fringe Benefits", q: "Grossed-up monetary value for FBT on non-resident aliens not engaged in trade/business is computed using:", opts: ["25% divisor (75% multiplier)", "35% divisor", "15% divisor", "10% divisor"], ans: 0 },
+    { cov: "Transfer Taxes", q: "Under TRAIN Law, the flat estate tax rate on the net estate is:", opts: ["6%", "10%", "15%", "20%"], ans: 0 },
+    { cov: "Business Taxes", q: "Zero-rated VAT sales differ from VAT-exempt sales primarily because zero-rated sales allow:", opts: ["Input VAT credit or refund", "No invoicing", "Higher DST", "Final withholding"], ans: 0 }
+  ],
+  RFBT: [
+    { cov: "Obligations & Contracts", q: "A contract where consent is vitiated by intimidation is:", opts: ["Voidable", "Void", "Rescissible", "Unenforceable"], ans: 0 },
+    { cov: "Corporations", q: "Ratification of a voidable corporate act by stockholders requires:", opts: ["Majority vote at a meeting called for the purpose", "Unanimous consent", "SEC approval", "Board resolution only"], ans: 0 },
+    { cov: "BP 22", q: "Notice of dishonor must be received by the drawer to trigger the:", opts: ["5-banking-day grace period", "30-day appeal", "90-day prescription", "Double indemnity"], ans: 0 },
+    { cov: "Special Laws", q: "Under the Data Privacy Act, sensitive personal information processing is generally:", opts: ["Prohibited unless statutory exceptions apply", "Allowed by default", "Exempt from consent", "Publicly accessible"], ans: 0 }
+  ]
+};
+
+let mockState = {
+  sub: "FAR",
+  running: false,
+  submitted: false,
+  secLeft: 3 * 3600,
+  qIdx: 0,
+  questions: [],
+  answers: {},
+  history: []
+};
+let mockInterval = null;
+
+function getMockTotal(sub) {
+  return sub === "RFBT" ? 100 : 70;
+}
+function buildMockQuestions(sub) {
+  const base = MOCK_BANK[sub] || MOCK_BANK.FAR;
+  const total = getMockTotal(sub);
+  const list = [];
+  for (let i = 0; i < total; i++) {
+    const item = base[i % base.length];
+    const variant = Math.floor(i / base.length) + 1;
+    list.push({
+      num: i + 1,
+      cov: item.cov,
+      q: variant === 1 ? item.q : `[Set ${variant} Case] ${item.q}`,
+      opts: item.opts.slice(),
+      ans: item.ans
+    });
+  }
+  return list;
+}
+
+function formatHMS(sec) {
+  const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${h}:${m}:${s}`;
+}
+
+function renderMockSetup() {
+  const subs = Object.keys(MOCK_BANK);
+  const subBar = document.getElementById("mockSubBar");
+  if (subBar) {
+    subBar.innerHTML = subs.map(s =>
+      `<button class="sub-btn ${s === mockState.sub ? 'active' : ''}" onclick="selectMockSub('${s}')">${s}</button>`
+    ).join("");
+  }
+  const histBox = document.getElementById("mockHistoryBox");
+  if (histBox) {
+    if (!mockState.history.length) {
+      histBox.innerHTML = "";
+    } else {
+      histBox.innerHTML = `<div style="font-size:0.82rem;font-weight:800;color:var(--accent-dark);margin-bottom:4px;">Recent Mock Attempts</div>` +
+        mockState.history.slice(-4).reverse().map(h =>
+          `<div class="lb-row"><span>${h.sub} (${h.reason})</span><span>${h.score}/${h.total || 70} (${h.pct}%)</span></div>`
+        ).join("");
+    }
+  }
+}
+
+function selectMockSub(s) {
+  beep();
+  if (mockState.running) return;
+  mockState.sub = s;
+  renderMockSetup();
+}
+
+function startMockExam() {
+  beep();
+  clearInterval(mockInterval);
+  mockState.running = true;
+  mockState.submitted = false;
+  mockState.secLeft = 3 * 3600;
+  mockState.qIdx = 0;
+  mockState.answers = {};
+  mockState.questions = buildMockQuestions(mockState.sub);
+
+  document.getElementById("mockSetupBox").style.display = "none";
+  document.getElementById("mockResultBox").style.display = "none";
+  document.getElementById("mockActiveBox").style.display = "flex";
+  renderMockQuestion();
+
+  mockInterval = setInterval(() => {
+    if (!mockState.running) return;
+    mockState.secLeft = Math.max(0, mockState.secLeft - 1);
+    const tEl = document.getElementById("mockTimer");
+    if (tEl) tEl.textContent = `⏱ ${formatHMS(mockState.secLeft)}`;
+    if (mockState.secLeft <= 0) {
+      submitMockExam(true);
+    }
+  }, 1000);
+}
+
+function renderMockQuestion() {
+  const q = mockState.questions[mockState.qIdx];
+  if (!q) return;
+  document.getElementById("mockSubBadge").textContent = `${mockState.sub} MOCK (ALL TOPICS)`;
+  document.getElementById("mockProgress").textContent = `Item ${q.num} / ${mockState.questions.length}`;
+  document.getElementById("mockTimer").textContent = `⏱ ${formatHMS(mockState.secLeft)}`;
+  document.getElementById("mockQCoverage").textContent = `${mockState.sub} • ${q.cov}`;
+  document.getElementById("mockQText").textContent = q.q;
+
+  const picked = mockState.answers[q.num];
+  document.getElementById("mockOptsGrid").innerHTML = q.opts.map((o, i) =>
+    `<button class="mock-opt ${picked === i ? 'selected' : ''}" onclick="pickMockOpt(${q.num}, ${i})">${String.fromCharCode(65 + i)}. ${o}</button>`
+  ).join("");
+
+  document.getElementById("mockNavGrid").innerHTML = mockState.questions.map((item, idx) => {
+    const done = mockState.answers[item.num] !== undefined;
+    const cur = idx === mockState.qIdx;
+    return `<button class="mock-q-dot ${done ? 'done' : ''} ${cur ? 'current' : ''}" onclick="jumpMockQ(${idx})">${item.num}</button>`;
+  }).join("");
+}
+
+function pickMockOpt(num, idx) {
+  beep();
+  if (!mockState.running) return;
+  mockState.answers[num] = idx;
+  renderMockQuestion();
+}
+
+function jumpMockQ(idx) {
+  beep();
+  mockState.qIdx = idx;
+  renderMockQuestion();
+}
+
+function stepMockQ(delta) {
+  beep();
+  const total = mockState.questions.length || 70;
+  mockState.qIdx = (mockState.qIdx + delta + total) % total;
+  renderMockQuestion();
+}
+
+function submitMockExam(autoClosed) {
+  clearInterval(mockInterval);
+  mockState.running = false;
+  mockState.submitted = true;
+
+  let score = 0;
+  let answeredCount = 0;
+  mockState.questions.forEach(q => {
+    const pick = mockState.answers[q.num];
+    if (pick !== undefined) {
+      answeredCount += 1;
+      if (pick === q.ans) score += 1;
+    }
+  });
+  const total = mockState.questions.length || getMockTotal(mockState.sub);
+  const pct = ((score / total) * 100).toFixed(1);
+  const reason = autoClosed ? "Time Expired — Auto-Closed" : "Submitted";
+  mockState.history.push({ sub: mockState.sub, score, total, pct, reason });
+
+  document.getElementById("mockActiveBox").style.display = "none";
+  const res = document.getElementById("mockResultBox");
+  res.style.display = "flex";
+  res.innerHTML = `
+    <div class="q-card" style="box-shadow:none;">
+      <div class="q-topic">${mockState.sub} Mock Result (${reason})</div>
+      <div style="font-size:1.3rem;font-weight:800;color:var(--accent-dark);margin:6px 0;">${score} / ${total} (${pct}%)</div>
+      <div style="font-size:0.9rem;color:#334155;">Answered: ${answeredCount} / ${total} • Unanswered (marked wrong): ${total - answeredCount} • Time remaining: ${formatHMS(mockState.secLeft)}</div>
+    </div>
+    <button class="btn-primary" onclick="resetMockSetup()">Take Another Mock Exam</button>
+  `;
+}
+
+function resetMockSetup() {
+  beep();
+  document.getElementById("mockResultBox").style.display = "none";
+  document.getElementById("mockSetupBox").style.display = "flex";
+  renderMockSetup();
+}
+
+function openModal(title, html) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalBg").classList.add("open");
+}
+function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+
+function addFriendScore() {
+  const nameEl = document.getElementById("friendNameInp");
+  const scoreEl = document.getElementById("friendScoreInp");
+  const name = (nameEl && nameEl.value || "").trim();
+  const rawScore = Number(scoreEl && scoreEl.value);
+  if (!name) return;
+  const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(10, rawScore)) : 0;
+  const existing = st.scores.find(s => s.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    existing.score = score;
+    existing.total = 10;
+  } else {
+    st.scores.push({ name, score, total: 10 });
+  }
+  beep();
+  save();
+  openFriends();
+}
+function removeFriendScore(idx) {
+  beep();
+  st.scores.splice(idx, 1);
+  save();
+  openFriends();
+}
+function openFriends() {
+  const sorted = [...st.scores].sort((a, b) => b.score - a.score);
+  const rows = [
+    { name: `${formatCleanName(st.displayName || st.nickname)} (You)`, score: st.sessionScore, total: 10, isYou: true },
+    ...sorted.map(s => ({ ...s, origIdx: st.scores.indexOf(s) }))
+  ]
+    .sort((a, b) => b.score - a.score)
+    .map((r, i) => `
+      <div class="lb-row" style="align-items:center;gap:8px;">
+        <span>#${i + 1} ${r.name}</span>
+        <span style="display:flex;align-items:center;gap:8px;">
+          <span>${r.score}/${r.total}</span>
+          ${r.isYou ? '' : `<button class="btn-sec" style="padding:2px 7px;font-size:0.72rem;color:#b91c1c;border-color:#fca5a5;" onclick="removeFriendScore(${r.origIdx})">✕</button>`}
+        </span>
+      </div>`).join("");
+  openModal("👥 Friends & Leaderboard", `
+    <div style="font-size:0.78rem;color:#475569;margin-bottom:8px;">Single-file local mode: walang live server sync kaya mano-mano/local ang pag-add ng friends sa device na ito.</div>
+    <label style="font-size:0.82rem;font-weight:800;">Nickname</label>
+    <input class="inp" id="nickInp" value="${formatCleanName(st.displayName || st.nickname)}" />
+    <label style="font-size:0.82rem;font-weight:800;">Room Code</label>
+    <input class="inp" id="roomInp" value="${st.roomCode}" />
+    <button class="btn-primary" onclick="saveFriendMeta()">Save & Refresh</button>
+    <hr style="margin:12px 0;border:none;border-top:1.5px solid var(--border-soft);" />
+    <div style="font-size:0.84rem;font-weight:800;color:var(--accent-dark);margin-bottom:6px;">Add Friend to Leaderboard</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <input class="inp" id="friendNameInp" style="flex:1;min-width:140px;margin-bottom:0;" placeholder="Friend's name" />
+      <input class="inp" id="friendScoreInp" type="number" min="0" max="10" step="1" style="width:84px;margin-bottom:0;" placeholder="0-10" />
+      <button class="btn-sec" onclick="addFriendScore()">+ Add</button>
+    </div>
+    <div style="margin-top:12px;">${rows}</div>
+  `);
+}
+function formatCleanName(raw) {
+  let clean = String(raw || "").trim();
+  clean = clean.replace(/,?\s*CPA.*$/i, "").trim();
+  return clean || "CPA Aspirant";
+}
+function setDisplayName(raw) {
+  const clean = formatCleanName(raw);
+  st.displayName = clean;
+  st.nickname = clean;
+  const nInp = document.getElementById("nickInp");
+  if (nInp && document.activeElement !== nInp) nInp.value = clean;
+  save();
+  renderNameplate();
+}
+function renderNameplate() {
+  const el = document.getElementById("farmNameText");
+  if (el) el.textContent = formatCleanName(st.displayName || st.nickname);
+}
+function saveFriendMeta() {
+  const clean = formatCleanName(document.getElementById("nickInp").value);
+  st.nickname = clean;
+  st.displayName = clean;
+  st.roomCode = document.getElementById("roomInp").value.trim() || "CPA-101";
+  const dInp = document.getElementById("drawerNameInp");
+  if (dInp) dInp.value = clean;
+  save(); renderNameplate(); openFriends();
+}
+function openMock() {
+  openModal("📝 CPALE Mock Exam (70 Items • RFBT 100)", `<p style="font-size:0.9rem;line-height:1.5;">Timed 70-item diagnostic mode covers FAR, AFAR, MS, Audit, Tax, and RFBT. Current quiz session score: <strong>${st.sessionScore}/10</strong>.</p>`);
+}
+const CHEAT_DATA = {
+  FAR: {
+    "Conceptual Framework & FS Presentation": {
+      initial: "Substance over legal form; elements recognized if probable future economic benefit and reliably measurable.",
+      subsequent: "Current vs. non-current classification; <strong><u>OCI</u></strong> items separated from P&L; no offsetting unless allowed.",
+      formulas: [
+        "Net Assets = Assets - Liabilities",
+        "Working Capital = Current Assets - Current Liabilities",
+        "Quick Ratio = (Cash + Marketable Securities + Net AR) / Current Liabilities"
+      ],
+      traps: "Refinancing/grace period rules under PAS 1; confusing <strong><u>OCI</u></strong> with P&L."
+    },
+    "Cash & Cash Equivalents": {
+      initial: "Face value / fair value; cash equivalents <= 3 months from acquisition date.",
+      subsequent: "Amortized cost (foreign currency cash translated at closing spot rate).",
+      formulas: [
+        "Adjusted Cash = Unadjusted + Credit Memos - Debit Memos +/- Book Errors",
+        "Bank Side = Deposits in Transit - Outstanding Checks +/- Bank Errors",
+        "Proof of Cash (4-column): Beg + Receipts - Disbursements = End"
+      ],
+      traps: "Post-dated checks, sinking funds, and >3-month time deposits are not cash equivalents."
+    },
+    "Receivables & Impairment": {
+      initial: "Fair value (plus transaction costs if not FVPL); trade AR without significant financing at invoice price.",
+      subsequent: "Amortized cost less ECL allowance (Stage 1: 12-mo ECL; Stages 2-3: Lifetime ECL; trade AR: simplified).",
+      formulas: [
+        "Carrying Amount = Principal - Unearned Interest - Allowance",
+        "Effective Interest = Carrying Amount x EIR",
+        "Net Proceeds (Discounting) = Maturity Value - Discount (Maturity x Rate x Term)"
+      ],
+      traps: "Without recourse vs. with recourse factoring; SPPI & business model test."
+    },
+    "Inventory & Cost Formulas": {
+      initial: "Cost = purchase price + import duties + non-refundable taxes + freight-in + conversion costs.",
+      subsequent: "Lower of Cost and <strong><u>NRV</u></strong> (item-by-item generally); reversals capped at original write-down.",
+      formulas: [
+        "<strong><u>NRV</u></strong> = Estimated Selling Price - Completion Cost - Selling Cost",
+        "COGS = Beg Inv + Net Purchases - End Inv",
+        "Cost-to-Retail Ratio = (Beg Inv + Net Purchases) / (Beg Retail + Net Purchases Retail)"
+      ],
+      traps: "Abnormal spoilage, storage costs (unless required), and LIFO (prohibited under PFRS)."
+    },
+    "PPE, Depreciation & Revaluation": {
+      initial: "Cost = purchase price + directly attributable costs + PV of decommissioning liability.",
+      subsequent: "Cost model (Cost - Acc. Dep - Impairment) OR Revaluation model (FV - Acc. Dep - Impairment).",
+      formulas: [
+        "Recoverable Amount = max(FV less costs to sell, Value in Use)",
+        "SL Dep = (Cost - Residual) / Useful Life",
+        "SYD Dep = (Remaining Life / (n(n+1)/2)) x (Cost - Residual)",
+        "DDB Dep = 2 x (1/n) x Carrying Amount (no residual in base; cap at residual)"
+      ],
+      traps: "Revaluation surplus goes to <strong><u>OCI</u></strong>; impairment reversal capped at carrying amount net of depreciation."
+    },
+    "Intangibles & Goodwill": {
+      initial: "Cost if acquired; R&D split: Research = expensed immediately, Development = capitalized if 6 criteria met.",
+      subsequent: "Finite life: amortized systematically; Indefinite/Goodwill: no amortization, annual impairment test.",
+      formulas: [
+        "Goodwill = Consideration + <strong><u>NCI</u></strong> + Prev Equity - Net Identifiable Assets (FV)",
+        "Amortization = (Cost - Residual) / Useful Life"
+      ],
+      traps: "Internally generated goodwill, brands, and customer lists are never capitalized."
+    },
+    "Leases (PFRS 16)": {
+      initial: "<strong><u>ROU</u></strong> Asset & Lease Liability = PV of unpaid lease payments (plus initial direct costs for <strong><u>ROU</u></strong>).",
+      subsequent: "Lease liability: amortized cost; <strong><u>ROU</u></strong>: cost/revaluation model (depreciate over shorter of lease/useful life).",
+      formulas: [
+        "Interest Expense = Lease Liability x Discount Rate",
+        "Principal Reduction = Lease Payment - Interest Expense",
+        "Exemptions: Short-term (<=12 mos, no purchase option) & low-value assets"
+      ],
+      traps: "Bargain/reasonably certain purchase option -> depreciate <strong><u>ROU</u></strong> over underlying asset useful life."
+    },
+    "Shareholders' Equity & Dividends": {
+      initial: "Issued share capital at par/stated value; excess over par/stated = Share Premium (APIC).",
+      subsequent: "Treasury shares deducted from equity at cost (no gain/loss in P&L on reissue); dividends reduce Retained Earnings.",
+      formulas: [
+        "Book Value per Share = Total SHE - Pref Claims (incl. arrears if cumulative) / Ending Ord Shares",
+        "Small Stock Div (<20%) = FV; Large (>=20%) = Par",
+        "Basic EPS = (Net Income - Pref Dividends) / WANCS"
+      ],
+      traps: "Cumulative vs. non-cumulative preference arrears; treasury stock resale gain goes to APIC-Treasury, not P&L."
+    }
+  },
+  AFAR: {
+    "Partnerships": {
+      initial: "Agreed valuation of contributions; industrial partner contributes services (no capital share in bonus).",
+      subsequent: "Bonus method (no goodwill) vs. Revaluation/Asset method; salary/interest allowances before residual.",
+      formulas: [
+        "Ending Capital = Beg Capital + Add'l Inv + Share in NI - Withdrawals",
+        "Weighted Ave Capital = sum(Capital x Months Unchanged / 12)",
+        "Admission Bonus = New Capital - (Old Capital + Contribution)"
+      ],
+      traps: "Capital deficiency absorption; loans vs. capital priority."
+    },
+    "Partnership Liquidation (Lump-Sum & Installment)": {
+      initial: "Non-cash assets converted to cash; marshal assets (partner loans offset against capital deficiency under right of offset).",
+      subsequent: "Pay outside creditors first, then partner loans (unless offset), then capital balances; never allow a negative capital to persist.",
+      formulas: [
+        "Total Maximum Loss (Max Loss) = Unsold Non-Cash Assets + Cash Withheld - Unpaid Liabilities/Liquidation Expenses",
+        "Partner Max Loss Share = Total Max Loss x Partner P&L %",
+        "Safe Payment (Installment) = (Capital + Loan Receivable - Loan Payable) - Partner Max Loss Share (if <0, absorb via loss absorption)",
+        "Loss Absorption Power (LAP) = (Capital + Loan Receivable - Loan Payable) / P&L %",
+        "Cash Priority: Pay partner with highest LAP down to next highest LAP (x P&L diff), then pro-rata P&L"
+      ],
+      traps: "Deficit absorption: if a partner's safe payment is negative, reallocate that deficit to remaining solvent partners in their P&L ratio; industrial partner shares in profits only (unless agreed otherwise)."
+    },
+    "Corporate Liquidation": {
+      initial: "Statement of affairs at estimated realizable values.",
+      subsequent: "Settle administrative costs, priority claims, fully secured, partially secured, then unsecured.",
+      formulas: [
+        "Estimated Deficiency = Total Unsecured Liabilities - Net Free Assets",
+        "Deficiency % = Estimated Deficiency / Total Unsecured Liabilities",
+        "Est. Recovery (Partially Secured) = Collateral Value + (Unsecured Portion x Recovery %)"
+      ],
+      traps: "Administrative & liquidation expenses rank ahead of general claims."
+    },
+    "Home Office & Branch": {
+      initial: "Shipments recorded at cost or billed above cost (allowance for overvaluation).",
+      subsequent: "Eliminate reciprocal accounts & unrealized intercompany profit in ending branch inventory.",
+      formulas: [
+        "Realized Markup = Beg Allowance + Shipments Markup - End Allowance",
+        "Combined NI = HO NI (excl. branch income) + Branch NI (reported) + Realized Markup"
+      ],
+      traps: "In-transit shipments at year-end; separate vs. combined FS."
+    },
+    "Cost Accounting & Process Costing": {
+      initial: "Direct materials, direct labor, applied manufacturing overhead.",
+      subsequent: "Reconcile over/under-applied MOH; compute equivalent units of production (<strong><u>EUP</u></strong>).",
+      formulas: [
+        "WA <strong><u>EUP</u></strong> = Completed + (End WIP x %)",
+        "FIFO <strong><u>EUP</u></strong> = (Beg WIP x (1-%)) + Started & Completed + (End WIP x %)",
+        "Normal Spoilage Cost = Total Spoilage Cost x (Good Units / (Good Units + Abn Units))",
+        "EOQ = sqrt((2 x D x S) / H)"
+      ],
+      traps: "Normal vs. abnormal spoilage; discrete vs. continuous inspection points."
+    },
+    "Business Combinations & Consolidation": {
+      initial: "Acquisition method at FV on acquisition date; transaction costs expensed (issue costs netted).",
+      subsequent: "Consolidate line-by-line (PFRS 10); eliminate intercompany balances & unrealized profits.",
+      formulas: [
+        "<strong><u>NCI</u></strong> Share in Upstream Profit = Unrealized Profit x <strong><u>NCI</u></strong> %",
+        "Consolidated RE = Parent RE + Parent Share of Sub Post-Acq Chg - Unrealized Profit (per rule)",
+        "Goodwill = Consideration + <strong><u>NCI</u></strong> + Prev Equity - FV of Net Identifiable Assets"
+      ],
+      traps: "Bargain purchase reassessment; pre-acquisition dividends."
+    },
+    "Revenue (PFRS 15)": {
+      initial: "Transaction price allocated to distinct performance obligations (5-step model).",
+      subsequent: "Recognize over time or at a point in time as control transfers; constrain variable consideration.",
+      formulas: [
+        "Contract Asset/Liability = Cumulative Revenue Recognized - Cumulative Billings",
+        "% of Completion = Costs Incurred to Date / Total Estimated Costs"
+      ],
+      traps: "Principal vs. agent; right of return & warranties."
+    }
+  },
+  MS: {
+    "CVP Analysis": {
+      initial: "Separate fixed vs. variable costs within relevant range.",
+      subsequent: "Track contribution margin ratio and margin of safety.",
+      formulas: [
+        "<strong><u>CM</u></strong> = Sales - VC • <strong><u>CMR</u></strong> = <strong><u>CM</u></strong> / Sales",
+        "<strong><u>BEP</u></strong> (units) = FC / (P - VC) • <strong><u>BEP</u></strong> (pesos) = FC / <strong><u>CMR</u></strong>",
+        "Target Sales (units) = (FC + Target Profit) / (P - VC)",
+        "MOS (units) = Actual/Budget Sales - <strong><u>BEP</u></strong> Sales • DOL = <strong><u>CM</u></strong> / EBIT"
+      ],
+      traps: "Multi-product weighted <strong><u>CM</u></strong>; step-fixed costs."
+    },
+    "Cost of Goods Sold & Costing": {
+      initial: "DM used, DL, and MOH (Absorption includes Fixed MOH in product cost; Variable treats as period cost).",
+      subsequent: "Reconcile absorption vs. variable profit via change in inventory x Fixed MOH rate.",
+      formulas: [
+        "DM Used = Beg RM + Purchases - End RM",
+        "COGM = Beg WIP + Total Mfg Cost - End WIP • COGS = Beg FG + COGM - End FG",
+        "Profit Diff = (End Inv - Beg Inv) x Fixed MOH Rate per unit"
+      ],
+      traps: "Production > Sales => Absorption NI > Variable NI."
+    },
+    "Variance Analysis": {
+      initial: "Set standard price/rate and standard quantity/hours per unit.",
+      subsequent: "Investigate material variances; favorable/unfavorable sign discipline.",
+      formulas: [
+        "MPV = (AP - SP) x AQ_purchased • MUV = (AQ_used - SQ) x SP",
+        "LRV = (AR - SR) x AH • LEV = (AH - SH) x SR",
+        "VOH Spending = (AR - SR) x AH • VOH Efficiency = (AH - SH) x SR",
+        "FOH Spending = Actual FOH - Budgeted FOH • FOH Volume = (SH - Denominator H) x SR"
+      ],
+      traps: "Using AQ purchased for MPV and AQ used for MUV when different."
+    },
+    "Capital Budgeting & FM": {
+      initial: "Identify incremental after-tax cash flows and appropriate discount rate (<strong><u>WACC</u></strong>).",
+      subsequent: "Monitor project <strong><u>IRR</u></strong>/<strong><u>NPV</u></strong> assumptions; adjust for mutually exclusive unequal lives.",
+      formulas: [
+        "<strong><u>NPV</u></strong> = sum(CF_t / (1+r)^t) - I_0",
+        "<strong><u>WACC</u></strong> = (E/V)Re + (D/V)Rd(1-T)",
+        "PI = PV of Future Cash Inflows / Initial Investment",
+        "EAA = <strong><u>NPV</u></strong> / PVIFA(r, n)"
+      ],
+      traps: "Sunk costs excluded; flotation costs adjusted in initial proceeds."
+    }
+  },
+  AUDIT: {
+    "Audit Opinions (PSA 700 / 705)": {
+      initial: "Evaluate materiality and pervasiveness of misstatements or scope limitations.",
+      subsequent: "Include Key Audit Matters (if applicable), Emphasis of Matter (PSA 706), or Going Concern (PSA 570).",
+      formulas: [
+        "Qualified = Material BUT NOT pervasive (misstatement OR scope limitation)",
+        "Adverse = Material AND pervasive MISSTATEMENT",
+        "Disclaimer = Material AND pervasive SCOPE LIMITATION"
+      ],
+      traps: "Adverse is for misstatements; Disclaimer is for inability to obtain evidence."
+    },
+    "Ethics & Quality Management": {
+      initial: "Identify threats: self-review, self-interest, advocacy, familiarity, intimidation.",
+      subsequent: "Apply safeguards or decline/withdraw if threats cannot be reduced to acceptable level.",
+      formulas: [
+        "Audit Risk (AR) = IR x CR x DR",
+        "Required DR = AR / (IR x CR)",
+        "Sample Size factor ~ Risk / Tolerable Misstatement"
+      ],
+      traps: "Lower tolerable misstatement => larger sample size."
+    },
+    "Substantive & Error Correction": {
+      initial: "Match assertions (existence, completeness, valuation, cutoff) to audit procedures.",
+      subsequent: "Distinguish counterbalancing (self-correcting in 2 yrs) vs. non-counterbalancing errors.",
+      formulas: [
+        "Kiting = Inter-bank transfer timing check at year-end",
+        "Projected Misstatement = (Sample Misstatement / Sample Size) x Population"
+      ],
+      traps: "Vouching tests existence/occurrence; tracing tests completeness."
+    }
+  },
+  TAX: {
+    "Individual Income Tax (TRAIN)": {
+      initial: "Classify taxpayer: Compensation only, Purely <strong><u>Self-Employed</u></strong>/Professional (SEP), or Mixed Income Earner.",
+      subsequent: "Graduated rates (0% to 35% above P250k tax-exempt baseline) OR 8% flat tax on gross sales/receipts > P250k (if <strong><u>VAT</u></strong>-exempt).",
+      formulas: [
+        "Pure SEP (<=P3M <strong><u>VAT</u></strong> threshold): 8% x (Gross Sales/Receipts - P250k) OR Graduated Table",
+        "Mixed Earner: Compensation (Graduated) + Business/Practice (8% on gross OR Graduated)",
+        "<strong><u>OSD</u></strong> (Individual) = 40% x Gross Receipts / Gross Sales"
+      ],
+      traps: "<strong><u>VAT</u></strong>-registered taxpayers cannot avail of the 8% option; <strong><u>OSD</u></strong> is 40% of gross receipts (SEP) / gross income (corp)."
+    },
+    "Corporate Income Tax (CREATE / NIRC)": {
+      initial: "Classify corporation: Domestic (DC), Resident Foreign (RFC), Non-Resident Foreign (NRFC).",
+      subsequent: "<strong><u>RCIT</u></strong>: 25% (20% for MSMEs with net taxable income <=P5M & total assets <=P100M excl. land) vs. <strong><u>MCIT</u></strong> (2% gross income, 4th year).",
+      formulas: [
+        "<strong><u>MCIT</u></strong> Excess Carryforward = 3 consecutive taxable years",
+        "<strong><u>FBT</u></strong> Grossed-Up Monetary Value = Monetary Value / 0.75 (25% rate) or / 0.65 (35% rate)",
+        "NOLCO Carryforward = 3 consecutive taxable years (check special rules)"
+      ],
+      traps: "NRFC is taxed on gross income (no deductions); improperly accumulated earnings tax rules under CREATE."
+    },
+    "Final Withholding Tax Rates": {
+      initial: "Withheld at source by payor; final settlement of tax liability on covered passive income.",
+      subsequent: "Excluded from graduated ITR computation; no creditable tax refund for final tax.",
+      formulas: [
+        "PH Bank Interest (RC/NRC/RA): 20% (FCDU interest: 15% for RC/RA; exempt for NRC/NR)",
+        "Royalties (general): 20% • Books/literary/musical works: 10%",
+        "Prizes > P10,000: 20% (<=P10k: graduated ITR) • Lotto/PCSO > P10,000: 20%"
+      ],
+      traps: "Check residency & currency (peso vs. FCDU) before picking rate."
+    },
+    "Dividends Tax Matrix": {
+      initial: "FROM -> TO matrix (DC, RFC, NRFC to RC, NRC, RA, NRA-ETB, NRA-NETB, DC, RFC, NRFC).",
+      subsequent: "Apply 3-year predominance test (>=50% PH gross income) & foreign-sourced dividend exemption rules.",
+      formulas: [
+        "DC -> RC/NRC/RA: 10% • NRA-ETB: 20% • NRA-NETB: 25%",
+        "DC -> DC/RFC: Exempt • DC -> NRFC: 15% (tax sparing) or 25%"
+      ],
+      traps: "Foreign-sourced exemption requires >=20% direct ownership, >=2 yrs holding, and reinvestment next year."
+    },
+    "Corporate & Transfer Taxes": {
+      initial: "<strong><u>RCIT</u></strong> (25% / 20% MSME) vs. <strong><u>MCIT</u></strong> (2% gross income starting 4th taxable year).",
+      subsequent: "Excess <strong><u>MCIT</u></strong> carried forward for 3 consecutive years; Estate Tax 6% flat; Donor's Tax 6% over P250k.",
+      formulas: [
+        "Taxable Estate = Gross Estate - Allowable Deductions",
+        "Donor's Tax = 6% x (Total Net Gifts in Calendar Year - P250,000)",
+        "Protest FAN = 30 days • Refund Claim = 2 years"
+      ],
+      traps: "<strong><u>OSD</u></strong> (40% of gross income/receipts) vs. itemized deductions."
+    },
+    "VAT & Business Taxes": {
+      initial: "12% <strong><u>VAT</u></strong> on taxable sales/imports (check <strong><u>VAT</u></strong> threshold & registration).",
+      subsequent: "Zero-rated allows input <strong><u>VAT</u></strong> credit/refund; <strong><u>VAT</u></strong>-exempt has no output <strong><u>VAT</u></strong> & no input credit.",
+      formulas: [
+        "<strong><u>VAT</u></strong> Payable = Output <strong><u>VAT</u></strong> - Allowable Input <strong><u>VAT</u></strong>",
+        "OPT (Non-<strong><u>VAT</u></strong> Sec. 116) = 3% x Gross Quarterly Sales/Receipts (verify current law)"
+      ],
+      traps: "Invoicing requirements & creditable vs. non-creditable input <strong><u>VAT</u></strong>."
+    }
+  },
+  RFBT: {
+    "SSS & Social Legislation": {
+      initial: "<strong><u>SSC</u></strong>: 9 members — Finance: <strong><u>Chairman</u></strong>; SSS Pres.: <strong><u>Vice-Chair</u></strong>; DOLE Sec.: <strong><u>ex-officio</u></strong>; 6 <strong><u>appointive</u></strong>: 3 workers, 3 employers, >=1 woman each; 3-yr term, renewable once.",
+      subsequent: "Coverage: <strong><u>Employer</u></strong> = 1st day; <strong><u>Employee</u></strong> = day of employment (<strong><u>kasambahay</u></strong> <=60); <strong><u>Self-employed</u></strong> & <strong><u>OFWs</u></strong> compulsory. Beneficiaries: <strong><u>Primary</u></strong> = <strong><u>Legal spouse</u></strong> (until remarriage) + <strong><u>dependent children</u></strong> (<21 or 21+ incapacitated before 21); <strong><u>Secondary</u></strong> = <strong><u>dependent parents</u></strong> (no promotion; lump sum in <strong><u>death</u></strong>).",
+      formulas: [
+        "<strong><u>Max MSC</u></strong> = P35,000",
+        "AMSC = higher of (last 60 MSCs / 60) or (all MSCs / total mos) [Retirement, Death, Disability, Unemployment]",
+        "ADSC = (6 highest MSCs in last 12 mos / 180) [Sickness, Maternity]"
+      ],
+      traps: "Huwaag i-confuse ang <strong><u>AMSC</u></strong> at <strong><u>ADSC</u></strong>; i-check din ang remittance (<= 1st 10d), 2%/mo delinquency, at <36 vs >=36 mos benefit cutoffs."
+    },
+    "Obligations & Contracts": {
+      initial: "Essential requisites (Art. 1318): Consent, Object certain, Cause.",
+      subsequent: "Classify defective contracts: Rescissible, Voidable, Unenforceable, Void/Inexistent.",
+      formulas: ["Genus nunquam perit = Generic obligation not extinguished by fortuitous event"],
+      traps: "Prescription & ratification rules per defect class."
+    },
+    "Corporations & Partnerships": {
+      initial: "RA 11232 (RCC) & Civil Code partnership formation.",
+      subsequent: "Board vs. stockholder approvals; fiduciary duties; dissolution/liquidation.",
+      formulas: [
+        "Quorum = Majority of outstanding capital stock (unless articles state otherwise)",
+        "Cumulative Voting = Shares x Number of Directors to elect"
+      ],
+      traps: "Ultra vires acts vs. illegal acts; piercing the corporate veil."
+    },
+    "BP 22 & Special Laws": {
+      initial: "Check statutory requisites (notice of dishonor, lawful basis, thresholds).",
+      subsequent: "Track grace periods, exemptions, and administrative/criminal remedies.",
+      formulas: ["BP 22 Grace Period = 5 banking days from receipt of notice of dishonor"],
+      traps: "RA 10173 Data Privacy (lawful basis & proportionality); RA 10667 Competition."
+    },
+    "Lemon Law (RA 10642) & Consumer Laws": {
+      initial: "Covers brand-new motor vehicles purchased in the PH (excludes motorcycles, heavy trucks, buses).",
+      subsequent: "12-month or 20,000 km warranty period (whichever comes first); minimum 4 repair attempts before remedy.",
+      formulas: [
+        "Lemon Law Remedies = Replacement (comparable unit) OR Refund (purchase price less reasonable allowance for use)",
+        "Consumer Act (RA 7394) = Price tags, deceptive sales, product liability & warranties"
+      ],
+      traps: "Notify manufacturer/distributor/dealer in writing; exclude misuse, neglect, or unauthorized repairs."
+    },
+    "FRIA, Procurement & AMLA": {
+      initial: "Statutory thresholds, covered persons, and rehabilitation/liquidation petitions.",
+      subsequent: "Track suspension/stay orders, bidding/procurement rules, and covered/suspicious transaction reporting.",
+      formulas: [
+        "FRIA (RA 10142) = Court-supervised, pre-negotiated, or out-of-court rehabilitation",
+        "RA 9184 Procurement = Public bidding default; ABC (Approved Budget for the Contract)"
+      ],
+      traps: "Safe harbor & covered transaction thresholds under AMLA (RA 9160, as amended)."
+    }
+  }
+};
+
+
+(function hydrateCheatSubtopics() {
+  const ADD = {"FAR": {"Cash & Cash Equivalents": {"subtopics": ["Bank reconciliation", "Proof of cash (4-col)", "Petty cash", "Restricted cash", "Foreign currency cash"]}, "Receivables & Impairment": {"subtopics": ["Trade & notes receivable", "Note discounting", "Factoring (recourse/without)", "PFRS 9 ECL Stages 1-3", "Loan receivables"]}, "Inventory & Cost Formulas": {"subtopics": ["Initial/subsequent cost", "NRV write-downs & reversals", "FIFO / Weighted Average", "Retail inventory method", "Gross profit method"]}, "PPE, Depreciation & Revaluation": {"subtopics": ["Cost & decommissioning PV", "SL, SYD, DDB, UOP", "Revaluation model", "PAS 36 impairment", "PAS 23 borrowing costs"]}, "Shareholders' Equity & Dividends": {"subtopics": ["Share capital & APIC", "Treasury shares", "Cash/property/stock dividends", "Preference arrears", "BVPS & EPS"]}, "Investments, Leases & Tax (Summary)": {"initial": "PFRS 9 debt/equity (AC/FVOCI/FVPL); PAS 28 equity method (>=20%); PFRS 16 ROU = PV lease payments; PAS 12 DTA/DTL.", "subsequent": "Equity method (+/- NI, - div); ROU depreciated over shorter of lease/life; deferred taxes always non-current.", "subtopics": ["PAS 28 Associates", "PAS 40 Investment Property", "PFRS 16 Leases", "PAS 12 Income Taxes", "PAS 19 Employee Benefits", "PFRS for SMEs"], "formulas": ["Associate CV = Initial + Share in Post-Acq NI - Dividends", "SME Goodwill Amort = Cost / Useful Life (<=10 yrs)"], "traps": "Pre-acquisition dividends reduce investment cost; DB OCI remeasurements are never recycled to P&L."}}, "AFAR": {"Partnership Liquidation (Lump-Sum & Installment)": {"subtopics": ["Total max loss", "Safe payments", "Loss absorption power (LAP)", "Cash priority schedule", "Deficit absorption"]}, "Corporate Liquidation": {"subtopics": ["Statement of affairs", "Priority claims", "Secured vs. unsecured", "Deficiency & recovery %"]}, "Home Office & Branch": {"subtopics": ["Reciprocal accounts", "Billed above cost", "Realized markup", "In-transit shipments", "Foreign branch"]}, "Process Costing & Spoilage": {"subtopics": ["WA vs. FIFO EUP", "Normal vs. abnormal spoilage", "Discrete vs. continuous inspection", "Joint & by-products"]}, "Business Combinations & Consolidation": {"subtopics": ["PFRS 3 acquisition method", "Goodwill / bargain purchase", "PFRS 10 eliminations", "NCI", "Upstream/downstream profits"]}, "Revenue (PFRS 15) & GAM": {"subtopics": ["5-step model", "Over time vs. point in time", "Construction contracts", "PFRS 11 JO vs. JV", "NPO & GAM registries"]}}, "MS": {"CVP Analysis": {"subtopics": ["CM & CMR", "BEP units/pesos", "Target profit", "Margin of safety", "DOL", "Multi-product mix"]}, "Costing & Reconciliation": {"subtopics": ["DM Used / COGM / COGS", "Absorption vs. Variable costing", "Throughput costing", "Profit reconciliation"]}, "Variance Analysis": {"subtopics": ["MPV & MUV", "LRV & LEV", "VOH spending/efficiency", "FOH spending/volume", "Mix & yield"]}, "Capital Budgeting & FM": {"subtopics": ["NPV & IRR", "Payback & PI", "EAA (unequal lives)", "WACC & CAPM", "Flotation costs"]}, "Working Capital & Economics": {"subtopics": ["Cash conversion cycle (DIO/DSO/DPO)", "Trade credit cost", "EOQ", "Elasticity & market structures"]}}, "AUDIT": {"Audit Opinions (PSA 700 / 705 / 570)": {"subtopics": ["Unmodified", "Qualified", "Adverse", "Disclaimer", "KAM / EOM / OM", "Going concern"]}, "Ethics, Quality Mgmt & Risk": {"subtopics": ["RA 9298", "IESBA threats & safeguards", "ISQM 1 & 2", "AR = IR x CR x DR", "Performance materiality"]}, "Evidence, Sampling & Error Correction": {"subtopics": ["COSO & tests of controls", "Vouching vs. tracing", "Kiting & cut-off", "Projected misstatement", "Counterbalancing errors"]}}, "TAX": {"Individual Income Tax (TRAIN)": {"subtopics": ["RC/NRC/RA/NRA-ETB/NRA-NETB", "Compensation", "SEP", "Mixed income", "8% flat option", "OSD (40%)"]}, "Corporate Income Tax (CREATE / NIRC)": {"subtopics": ["DC/RFC/NRFC", "RCIT (25% / 20% MSME)", "MCIT (2%, 4th year)", "FBT grossed-up", "NOLCO", "MCIT carryforward"]}, "Final Withholding Tax Rates": {"subtopics": ["Peso bank interest (20%)", "FCDU interest (15% / exempt)", "Royalties (20% / 10%)", "Prizes & PCSO (>P10k)"]}, "Dividends Tax Matrix": {"subtopics": ["DC -> RC/NRC/RA (10%)", "DC -> NRA-ETB (20%)", "DC -> NRA-NETB (25%)", "DC -> DC/RFC (Exempt)", "Foreign-sourced exemption"]}, "Transfer Taxes & Business Taxes": {"subtopics": ["Estate tax & conjugal split", "Donor's tax (6% > P250k)", "12% VAT (output/input)", "Zero-rated vs. exempt", "OPT, DST, Excise & LGC", "30/60-day & 2-yr remedies"]}}, "RFBT": {"Obligations, Sales & Credit": {"subtopics": ["Art. 1318 requisites", "Defective contracts", "Recto Law", "Maceda Law", "Pledge/Mortgage", "Guaranty vs. Surety"]}, "Revised Corporation Code & Coops": {"subtopics": ["RA 11232 & OPC", "Board/SH approvals", "Cumulative voting", "Piercing the veil", "RA 9520 Cooperatives"]}, "Lemon Law (RA 10642) & Consumer Laws": {"subtopics": ["Covered motor vehicles", "12-mo / 20,000 km", "4 repair attempts", "Replacement vs. refund", "RA 7394 Consumer Act"]}, "FRIA, Procurement & AMLA": {"subtopics": ["RA 10142 Rehabilitation", "RA 9184 ABC & bidding", "RA 9160 AMLA", "PDIC & Bank Secrecy", "BP 22 (5 banking days)", "SSS MSC & RA 10173"]}}};
+  for (const [sub, topics] of Object.entries(ADD)) {
+    if (!CHEAT_DATA[sub]) CHEAT_DATA[sub] = {};
+    for (const [tName, meta] of Object.entries(topics)) {
+      if (!CHEAT_DATA[sub][tName]) {
+        CHEAT_DATA[sub][tName] = {
+          initial: meta.initial || "",
+          subsequent: meta.subsequent || "",
+          subtopics: meta.subtopics || [],
+          formulas: meta.formulas || [],
+          traps: meta.traps || ""
+        };
+      } else if (meta.subtopics) {
+        CHEAT_DATA[sub][tName].subtopics = meta.subtopics;
+      }
+    }
+  }
+})();
+
+let cheatState = { sub: "FAR", topic: "" };
+
+function setCheatSub(sub) {
+  beep();
+  cheatState.sub = CHEAT_DATA[sub] ? sub : "FAR";
+  const topics = Object.keys(CHEAT_DATA[cheatState.sub]);
+  cheatState.topic = topics[0] || "";
+  renderCheatModal();
+}
+
+function setCheatTopic(topic) {
+  beep();
+  cheatState.topic = topic;
+  renderCheatModal();
+}
+
+function renderCheatModal() {
+  const subs = Object.keys(CHEAT_DATA);
+  if (!CHEAT_DATA[cheatState.sub]) cheatState.sub = "FAR";
+  const topicMap = CHEAT_DATA[cheatState.sub];
+  const topics = Object.keys(topicMap);
+  if (!topicMap[cheatState.topic]) cheatState.topic = topics[0] || "";
+  const entry = topicMap[cheatState.topic];
+
+  const subTabs = subs.map(s =>
+    `<button class="${s === cheatState.sub ? 'btn-primary' : 'btn-sec'}" style="padding:5px 10px;font-size:0.76rem;" onclick="setCheatSub('${s}')">${s}</button>`
+  ).join("");
+
+  const topicOpts = topics.map(t =>
+    `<option value="${t.replace(/"/g, '&quot;')}" ${t === cheatState.topic ? 'selected' : ''}>${t}</option>`
+  ).join("");
+
+  
+  const subtopicsHtml = (entry.subtopics && entry.subtopics.length)
+    ? `<div style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px;">${entry.subtopics.map(st => `<span style="background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:999px;padding:2px 8px;font-size:0.7rem;font-weight:600;">${st}</span>`).join("")}</div>`
+    : "";
+
+  const formulasHtml = (entry.formulas || []).map(f =>
+    `<div class="lb-row" style="font-size:0.78rem;"><span>${f}</span></div>`
+  ).join("");
+
+  const extraMatrix = (cheatState.sub === "TAX" && cheatState.topic === "Dividends Tax Matrix") ? `
+    <div style="margin-top:8px;overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.74rem;background:#fff;border:2px solid #fbcfe8;">
+        <thead>
+          <tr style="background:#fff1f2;color:#831843;">
+            <th style="padding:5px;border:1px solid #fbcfe8;">FROM</th>
+            <th style="padding:5px;border:1px solid #fbcfe8;">RC</th>
+            <th style="padding:5px;border:1px solid #fbcfe8;">NRC</th>
+            <th style="padding:5px;border:1px solid #fbcfe8;">RA</th>
+            <th style="padding:5px;border:1px solid #fbcfe8;">NRA-ETB</th>
+            <th style="padding:5px;border:1px solid #fbcfe8;">NRA-NETB</th>
+            <th style="padding:5px;border:1px solid #fbcfe8;">DC</th>
+            <th style="padding:5px;border:1px solid #fbcfe8;">RFC</th>
+            <th style="padding:5px;border:1px solid #fbcfe8;">NRFC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding:5px;border:1px solid #fbcfe8;font-weight:800;">DC</td><td style="padding:5px;border:1px solid #fbcfe8;">10%</td><td style="padding:5px;border:1px solid #fbcfe8;">10%</td><td style="padding:5px;border:1px solid #fbcfe8;">10%</td><td style="padding:5px;border:1px solid #fbcfe8;">20%</td><td style="padding:5px;border:1px solid #fbcfe8;">25%</td><td style="padding:5px;border:1px solid #fbcfe8;">exempt</td><td style="padding:5px;border:1px solid #fbcfe8;">exempt</td><td style="padding:5px;border:1px solid #fbcfe8;">15%/25%</td></tr>
+          <tr><td style="padding:5px;border:1px solid #fbcfe8;font-weight:800;">RFC</td><td style="padding:5px;border:1px solid #fbcfe8;">table</td><td style="padding:5px;border:1px solid #fbcfe8;">table*</td><td style="padding:5px;border:1px solid #fbcfe8;">table*</td><td style="padding:5px;border:1px solid #fbcfe8;">table*</td><td style="padding:5px;border:1px solid #fbcfe8;">25%*</td><td style="padding:5px;border:1px solid #fbcfe8;">exempt***</td><td style="padding:5px;border:1px solid #fbcfe8;">ord***</td><td style="padding:5px;border:1px solid #fbcfe8;">N/A**</td></tr>
+          <tr><td style="padding:5px;border:1px solid #fbcfe8;font-weight:800;">NRFC</td><td style="padding:5px;border:1px solid #fbcfe8;">table</td><td style="padding:5px;border:1px solid #fbcfe8;">N/A**</td><td style="padding:5px;border:1px solid #fbcfe8;">N/A**</td><td style="padding:5px;border:1px solid #fbcfe8;">N/A**</td><td style="padding:5px;border:1px solid #fbcfe8;">N/A**</td><td style="padding:5px;border:1px solid #fbcfe8;">exempt***</td><td style="padding:5px;border:1px solid #fbcfe8;">N/A**</td><td style="padding:5px;border:1px solid #fbcfe8;">N/A**</td></tr>
+        </tbody>
+      </table>
+    </div>
+  ` : "";
+
+  openModal("📋 CPALE Crucial Cheat Sheets", `
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${subTabs}</div>
+    <select class="ctrl" style="width:100%;margin-bottom:10px;" onchange="setCheatTopic(this.value)">${topicOpts}</select>
+    <div class="q-card" style="box-shadow:none;padding:12px;">
+      <div class="q-topic">${cheatState.sub} • ${cheatState.topic}</div>
+      <div style="font-size:0.84rem;line-height:1.5;margin-bottom:6px;"><strong>Initial Measurement / Rule:</strong> ${entry.initial}</div>
+      <div style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;"><strong>Subsequent / Treatment:</strong> ${entry.subsequent}</div>
+      <div style="font-size:0.8rem;font-weight:800;color:var(--accent-dark);margin-bottom:4px;">Crucial Formulas / Rates / Distinctions</div>
+      ${formulasHtml}
+      ${subtopicsHtml}${extraMatrix}
+      <div style="margin-top:8px;font-size:0.8rem;color:#9d174d;font-weight:800;">⚠️ Exam Trap: ${entry.traps}</div>
+    </div>
+  `);
+}
+
+function openCheat() {
+  renderCheatModal();
+}
+function toggleSfx() { st.sfx = !st.sfx; document.getElementById("sfxBtn").textContent = `🔊 Click Sound: ${st.sfx ? "ON" : "OFF"}`; save(); if (st.sfx) beep("correct"); }
+function resetAll() { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+
+init();
+</script>
+</body>
+</html>
